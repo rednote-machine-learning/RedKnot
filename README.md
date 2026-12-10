@@ -26,6 +26,7 @@ For a self-contained, zero-shell DeepSeek-V4.1-Flash engine spanning **8×H200 (
 
 ```bash
 python3 -m unittest tests/test_redknot_direct.py -v
+python3.12 -m redknot_direct --model-path /models/DeepSeek-V4.1-Flash-1017 --keep-pct 9+3
 ```
 
 ## RedKnot V2 quickstart

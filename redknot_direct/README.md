@@ -38,9 +38,26 @@ Run commands from the repository root using a Python environment with DeepInfer 
 python3 -m unittest tests/test_redknot_direct.py -v
 ```
 
-### 2. Generate public deterministic RULER inputs (or custom JSONL/text)
+### 2. One-command quick start (auto-prepares offline 128K RULER + launches `torch.distributed.run`)
 
-Use `--haystack noise` for fully offline smoke tests (no network download), or `--haystack essay` (optionally with `--essay-archive /path/to/archive.zip`) for Paul Graham essays.
+```bash
+# Default two-stage (9% L2 + 3% L14) vs dense full on 8xH200 or 8xB300
+python3.12 -m redknot_direct --model-path /path/to/DeepSeek-V4.1-Flash-1017 --keep-pct 9+3
+
+# Compare two-stage and three-stage in one model load (single-stage: --keep-pct 20+0)
+python3.12 -m redknot_direct --model-path /path/to/DeepSeek-V4.1-Flash-1017 --keep-pct 9+3,12+4+4
+
+# Half-node 4xB300, or custom local document(s) / JSONL, or 512K offloaded B300
+python3.12 -m redknot_direct --model-path /path/to/DeepSeek-V4.1-Flash-1017 --ep-size 4 --keep-pct 9+3 --memory-fraction 0.65
+python3.12 -m redknot_direct --model-path /path/to/DeepSeek-V4.1-Flash-1017 --files doc1.txt doc2.md --question "What are the key findings?" --keep-pct 9+3
+python3.12 -m redknot_direct --model-path /path/to/DeepSeek-V4.1-Flash-1017 --length 524288 --offload --keep-pct 9+3
+```
+
+Pass `--bank /dev/shm/redknot-bank` (or local NVMe) to avoid container `overlayfs`, `--haystack essay` for Paul Graham essays, or `--dry-run` to inspect the resolved launch command. Generated inputs and banks under `benchmark-output/redknot-direct/` are reused automatically across runs.
+
+### 3. Advanced two-step invocation (`prepare_public_cases` + `bench_repro`)
+
+If you want to generate a manifest once and launch `torchrun` manually (use `--haystack noise` offline or `--haystack essay` with optional `--essay-archive`):
 
 ```bash
 # Offline 128K RULER smoke set (1 EP8 wave per task = 16 cases total)
@@ -50,57 +67,16 @@ python3 -m redknot_direct.prepare_public_cases \
   --keep-pct 9+3,12+4+4 \
   --output /tmp/redknot-cases-128k
 
-# Custom local document(s) or JSONL
-python3 -m redknot_direct.prepare_public_cases \
-  --model /path/to/DeepSeek-V4.1-Flash-1017 \
-  --mode custom --length 131072 --ep-size 8 \
-  --files doc1.txt doc2.md --question "What are the key findings?" \
-  --keep-pct 9+3 \
-  --output /tmp/redknot-cases-custom
-```
-
-### 3. Run paired benchmark (`EP8` or `EP4`)
-
-```bash
 # 8xH200 (auto: 32K front chunk + pinned L2 host offload + SM90 guards)
-DEEPINFER_OWN_RENDEZVOUS=1 TORCHELASTIC_USE_AGENT_STORE=False \
-torchrun --standalone --nproc-per-node=8 -m redknot_direct.bench_repro \
-  --model /path/to/DeepSeek-V4.1-Flash-1017 \
-  --cases /tmp/redknot-cases-128k/cases.json \
-  --bank /tmp/redknot-bank \
-  --output /tmp/redknot-out-h200 \
-  --keep-pct 9+3,12+4+4 \
-  --max-model-len 139264 --stage-capacity 65536 --memory-fraction 0.60
-
 # 8xB300 (auto: 64K front chunk + GPU-resident residuals up to 440K)
 DEEPINFER_OWN_RENDEZVOUS=1 TORCHELASTIC_USE_AGENT_STORE=False \
 torchrun --standalone --nproc-per-node=8 -m redknot_direct.bench_repro \
   --model /path/to/DeepSeek-V4.1-Flash-1017 \
   --cases /tmp/redknot-cases-128k/cases.json \
   --bank /tmp/redknot-bank \
-  --output /tmp/redknot-out-b300 \
+  --output /tmp/redknot-out \
   --keep-pct 9+3,12+4+4 \
   --max-model-len 139264 --stage-capacity 65536 --memory-fraction 0.60
-
-# 8xB300 at 512K (enable double-buffered PinnedHostPool offload)
-DEEPINFER_OWN_RENDEZVOUS=1 TORCHELASTIC_USE_AGENT_STORE=False \
-torchrun --standalone --nproc-per-node=8 -m redknot_direct.bench_repro \
-  --model /path/to/DeepSeek-V4.1-Flash-1017 \
-  --cases /tmp/redknot-cases-512k/cases.json \
-  --bank /tmp/redknot-bank \
-  --output /tmp/redknot-out-b300-512k \
-  --keep-pct 9+3 \
-  --offload --max-model-len 540672 --stage-capacity 106496 --memory-fraction 0.60
-
-# 4xB300 half-node (prepare cases with --ep-size 4)
-DEEPINFER_OWN_RENDEZVOUS=1 TORCHELASTIC_USE_AGENT_STORE=False \
-torchrun --standalone --nproc-per-node=4 -m redknot_direct.bench_repro \
-  --model /path/to/DeepSeek-V4.1-Flash-1017 \
-  --cases /tmp/redknot-cases-128k-ep4/cases.json \
-  --bank /tmp/redknot-bank \
-  --output /tmp/redknot-out-b300-ep4 \
-  --keep-pct 9+3 \
-  --max-model-len 139264 --stage-capacity 65536 --memory-fraction 0.65
 ```
 
 For mixed-length suites mixing `<=440K` and `>440K` prompts on B300, split waves into `resident.json` and `pooled_offload.json` first:

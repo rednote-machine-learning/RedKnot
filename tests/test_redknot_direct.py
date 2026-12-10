@@ -9,6 +9,12 @@ from types import SimpleNamespace
 import unittest
 
 import redknot_direct
+from redknot_direct.__main__ import (
+    build_parser as build_launcher_parser,
+    build_plan as build_launcher_plan,
+    default_max_model_len,
+    default_stage_capacity,
+)
 from redknot_direct.bank_store import BankStore, chunks, token_digest
 from redknot_direct.bench_repro import (
     bind_cases,
@@ -480,6 +486,55 @@ class PreparePublicCasesTests(unittest.TestCase):
                         "20,20+0",
                     ]
                 )
+
+    def test_one_command_launcher_plan_and_reuse(self):
+        self.assertEqual(default_max_model_len(131072), 139264)
+        self.assertEqual(default_max_model_len(262144), 270336)
+        self.assertEqual(default_max_model_len(524288), 540672)
+        self.assertEqual(default_stage_capacity(131072), 65536)
+        self.assertEqual(default_stage_capacity(524288), 106496)
+
+        opts = set(build_launcher_parser()._option_string_actions)
+        self.assertNotIn("--method", opts)
+        self.assertNotIn("--methods", opts)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            model_dir = root / "model"
+            model_dir.mkdir()
+            _write_byte_level_bpe_tokenizer(model_dir)
+            (model_dir / "config.json").write_text("{}")
+            out_dir = root / "out"
+
+            args = build_launcher_parser().parse_args(
+                ["--model-path", str(model_dir), "--output-dir", str(out_dir), "--keep-pct", "9+3,20+0", "--length", "2048", "--ep-size", "4"]
+            )
+            plan = build_launcher_plan(args, python_executable="/usr/bin/python3.12", base_env={})
+            self.assertEqual(plan["env"]["DEEPINFER_OWN_RENDEZVOUS"], "1")
+            self.assertEqual(plan["env"]["TORCHELASTIC_USE_AGENT_STORE"], "False")
+            self.assertEqual(plan["launch_cmd"][:5], ["/usr/bin/python3.12", "-m", "torch.distributed.run", "--standalone", "--nproc-per-node=4"])
+            self.assertIn("9+3,20", plan["launch_cmd"])
+            self.assertIsNotNone(plan["prepare_argv"])
+            self.assertEqual(plan["results_dir"], out_dir.resolve() / "results-ruler-noise-2048-n4-ep4-s42")
+
+            prep_main(plan["prepare_argv"])
+            reused = build_launcher_plan(args, python_executable="/usr/bin/python3.12", base_env={"DEEPINFER_OWN_RENDEZVOUS": "0"})
+            self.assertIsNone(reused["prepare_argv"])
+            self.assertNotIn("TORCHELASTIC_USE_AGENT_STORE", reused["env"])
+
+            tuned_args = build_launcher_parser().parse_args(
+                ["--model-path", str(model_dir), "--output-dir", str(out_dir), "--span-window", "2,6", "--swa-precision", "bf16"]
+            )
+            tuned = build_launcher_plan(tuned_args, base_env={})
+            self.assertEqual(tuned["results_dir"], out_dir.resolve() / "results-ruler-noise-131072-n8-ep8-s42-w2x6-bf16")
+
+            dup_args = build_launcher_parser().parse_args(["--model-path", str(model_dir), "--keep-pct", "20,20+0"])
+            with self.assertRaises(ValueError):
+                build_launcher_plan(dup_args, base_env={})
+
+            missing_args = build_launcher_parser().parse_args(["--model-path", str(root / "missing")])
+            with self.assertRaises(FileNotFoundError):
+                build_launcher_plan(missing_args, base_env={})
 
 
 @unittest.skipUnless(HAS_TORCH, "PyTorch is not installed in this Python environment")
