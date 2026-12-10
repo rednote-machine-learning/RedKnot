@@ -22,7 +22,7 @@ RedKnot belongs to its contributors. We welcome issues, bug reports, suggestions
 
 ## RedKnot V2.2 direct prefill (`redknot_direct/`)
 
-For a self-contained, zero-shell DeepSeek-V4.1-Flash engine spanning **8×H200 (SM90)** and **8×/4×B300 (SM10.3)** from `64K` to `512K`—with `9.80 KB/token` compact `INT4` SWA offline banks (`6.47×` smaller), pre-MoE `L20` YoCo compaction, double-buffered pinned host offload, and unified 1/2/3-stage `--keep-pct` selection (`9+3`, `12+4+4`, `20`)—see [redknot_direct/README.md](redknot_direct/README.md).
+For a self-contained, zero-shell DeepSeek-V4.1-Flash engine spanning **8×H200 (SM90)** and **8×/4×B300 (SM10.3)** from `64K` to `512K`—with `9.80 KB/token` compact `INT4` SWA offline banks (`6.47×` smaller than legacy S1.6 `63.41 KB/token`), pre-MoE `L20` YoCo compaction, double-buffered pinned host offload, and unified 1/2/3-stage `--keep-pct` selection (`9+3`, `12+4+4`, `20`)—see [redknot_direct/README.md](redknot_direct/README.md).
 
 ```bash
 python3 -m unittest tests/test_redknot_direct.py -v

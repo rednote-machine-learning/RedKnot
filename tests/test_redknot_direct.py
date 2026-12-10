@@ -511,8 +511,20 @@ class PreparePublicCasesTests(unittest.TestCase):
             )
             plan = build_launcher_plan(args, python_executable="/usr/bin/python3.12", base_env={})
             self.assertEqual(plan["env"]["DEEPINFER_OWN_RENDEZVOUS"], "1")
-            self.assertEqual(plan["env"]["TORCHELASTIC_USE_AGENT_STORE"], "False")
-            self.assertEqual(plan["launch_cmd"][:5], ["/usr/bin/python3.12", "-m", "torch.distributed.run", "--standalone", "--nproc-per-node=4"])
+            self.assertEqual(
+                plan["launch_cmd"][:9],
+                [
+                    "/usr/bin/python3.12",
+                    "-m",
+                    "torch.distributed.run",
+                    "--standalone",
+                    "--nproc-per-node=4",
+                    "--no-python",
+                    "env",
+                    "TORCHELASTIC_USE_AGENT_STORE=False",
+                    "/usr/bin/python3.12",
+                ],
+            )
             self.assertIn("9+3,20", plan["launch_cmd"])
             self.assertIsNotNone(plan["prepare_argv"])
             self.assertEqual(plan["results_dir"], out_dir.resolve() / "results-ruler-noise-2048-n4-ep4-s42")
@@ -520,7 +532,7 @@ class PreparePublicCasesTests(unittest.TestCase):
             prep_main(plan["prepare_argv"])
             reused = build_launcher_plan(args, python_executable="/usr/bin/python3.12", base_env={"DEEPINFER_OWN_RENDEZVOUS": "0"})
             self.assertIsNone(reused["prepare_argv"])
-            self.assertNotIn("TORCHELASTIC_USE_AGENT_STORE", reused["env"])
+            self.assertNotIn("--no-python", reused["launch_cmd"])
 
             tuned_args = build_launcher_parser().parse_args(
                 ["--model-path", str(model_dir), "--output-dir", str(out_dir), "--span-window", "2,6", "--swa-precision", "bf16"]

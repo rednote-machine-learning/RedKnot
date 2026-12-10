@@ -157,13 +157,23 @@ def build_plan(args, *, python_executable=None, base_env=None):
     if args.front_chunk is not None and stage_capacity < args.front_chunk:
         raise ValueError("--stage-capacity must be >= --front-chunk.")
 
+    env = dict(os.environ if base_env is None else base_env)
+    env.setdefault("DEEPINFER_OWN_RENDEZVOUS", "1")
     py = python_executable or sys.executable
+    # torch.distributed.run --standalone forces TORCHELASTIC_USE_AGENT_STORE=True in child envs,
+    # overriding parent env vars; wrap the worker with `env` when DeepInfer owns rendezvous.
+    worker_prefix = (
+        ["--no-python", "env", "TORCHELASTIC_USE_AGENT_STORE=False", py]
+        if env["DEEPINFER_OWN_RENDEZVOUS"] == "1"
+        else []
+    )
     launch_cmd = [
         py,
         "-m",
         "torch.distributed.run",
         "--standalone",
         f"--nproc-per-node={args.ep_size}",
+        *worker_prefix,
         "-m",
         "redknot_direct.bench_repro",
         "--model",
@@ -212,10 +222,6 @@ def build_plan(args, *, python_executable=None, base_env=None):
     if args.evaluator_cache is not None:
         launch_cmd.extend(["--evaluator-cache", str(args.evaluator_cache.expanduser().resolve())])
 
-    env = dict(os.environ if base_env is None else base_env)
-    env.setdefault("DEEPINFER_OWN_RENDEZVOUS", "1")
-    if env["DEEPINFER_OWN_RENDEZVOUS"] == "1":
-        env.setdefault("TORCHELASTIC_USE_AGENT_STORE", "False")
     return dict(prepare_argv=prepare_argv, launch_cmd=launch_cmd, env=env, cases_path=cases_path, results_dir=results_dir)
 
 

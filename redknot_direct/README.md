@@ -53,7 +53,7 @@ python3.12 -m redknot_direct --model-path /path/to/DeepSeek-V4.1-Flash-1017 --fi
 python3.12 -m redknot_direct --model-path /path/to/DeepSeek-V4.1-Flash-1017 --length 524288 --offload --keep-pct 9+3
 ```
 
-Pass `--bank /dev/shm/redknot-bank` (or local NVMe) to avoid container `overlayfs`, `--haystack essay` for Paul Graham essays, or `--dry-run` to inspect the resolved launch command. Generated inputs and banks under `benchmark-output/redknot-direct/` are reused automatically across runs.
+Pass `--bank /dev/shm/redknot-bank` (or local NVMe) to avoid container `overlayfs`, `--haystack essay` for Paul Graham essays, or `--dry-run` to inspect the resolved launch command. Generated inputs and banks under `benchmark-output/redknot-direct/` are reused automatically across runs. The default one-command profile runs `warmup=0, repeats=1, --haystack noise, fixed=false` for fast offline smoke checks (wave 0 may include first-run JIT/Triton compilation overhead, and `noise` is easier than `essay`); reproducing the hot-wave latencies below requires warmed multi-repeat fixed-length waves (`warmup=1, repeats=3, fixed=true`).
 
 ### 3. Advanced two-step invocation (`prepare_public_cases` + `bench_repro`)
 
@@ -69,8 +69,9 @@ python3 -m redknot_direct.prepare_public_cases \
 
 # 8xH200 (auto: 32K front chunk + pinned L2 host offload + SM90 guards)
 # 8xB300 (auto: 64K front chunk + GPU-resident residuals up to 440K)
-DEEPINFER_OWN_RENDEZVOUS=1 TORCHELASTIC_USE_AGENT_STORE=False \
-torchrun --standalone --nproc-per-node=8 -m redknot_direct.bench_repro \
+DEEPINFER_OWN_RENDEZVOUS=1 \
+torchrun --standalone --nproc-per-node=8 --no-python env TORCHELASTIC_USE_AGENT_STORE=False \
+  python3.12 -m redknot_direct.bench_repro \
   --model /path/to/DeepSeek-V4.1-Flash-1017 \
   --cases /tmp/redknot-cases-128k/cases.json \
   --bank /tmp/redknot-bank \
@@ -90,7 +91,7 @@ python3 -m redknot_direct.production_route \
 
 ## Reference Measurements (`EP8`, `CP1`, `9.80 KB/tok` `int4` SWA bank)
 
-Paired single-load hot-wave medians (`1` warmup + `3` rotated waves = 24 requests per entry, `0%` prefix-cache hit, `N*` = cold build+bind waves to break even vs. dense `full`):
+Paired single-load hot-wave medians (`1` warmup + `3` rotated waves = 24 requests per entry, `0%` prefix-cache hit, `n=1` fixed decode, `N*` = cold build+bind waves to break even vs. dense `full`; `8×B300` rows were measured with single-node local NVLink Engram via `DEEPINFER_ENGRAM_LOCAL=1`, which is not bundled in this package):
 
 | Platform | Context | `full` TTFT | `9+3` TTFT (`speedup`, `N*`) | `12+4+4` TTFT (`speedup`) | Peak HBM |
 | --- | ---: | ---: | --- | --- | ---: |

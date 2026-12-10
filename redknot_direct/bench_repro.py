@@ -110,6 +110,9 @@ def init(args, lanes=1):
     if str(examples_dir) not in sys.path:
         sys.path.insert(0, str(examples_dir))
     os.environ.setdefault("DEEPINFER_OWN_RENDEZVOUS", "1")
+    if os.environ["DEEPINFER_OWN_RENDEZVOUS"] == "1":
+        # Override TORCHELASTIC_USE_AGENT_STORE=True injected by torch.distributed.run --standalone.
+        os.environ["TORCHELASTIC_USE_AGENT_STORE"] = "False"
     from _config import create_llm, get_actual_num_gpus, setup_common_env, setup_cuda_visible_devices
     from .hardware_profile import HardwareProfile
     from .runtime.decode_profile import DecodeProfile
