@@ -251,7 +251,11 @@ class Selector:
 
 
 def score_suffix(indexer, queries, weights, keys, meta, ends, tile=128):
-    """Score candidate keys using DeepInfer's native Q/K layout across SM90 and SM10.3."""
+    """Score candidate keys using DeepInfer's native Q/K layout across CUDA and Ascend NPU.
+
+    Note: Ascend NPU index_attn omits `use_unaligned_ks=True`, so `local.ks` must stay
+    zero-initialized (aligned) with int32 dtype.
+    """
     from copy import copy
     import torch
     from deepinfer.model_executor.models.v4_modules.index_attn import _align_mqa_weights
@@ -260,7 +264,7 @@ def score_suffix(indexer, queries, weights, keys, meta, ends, tile=128):
     weights = _align_mqa_weights(weights)
     count = len(keys[0])
     local = copy(meta)
-    local.ks = {indexer.ratio_key: torch.zeros_like(ends)}
+    local.ks = {indexer.ratio_key: torch.zeros_like(ends, dtype=torch.int32)}
     local.ke = {indexer.ratio_key: ends.int()}
     columns = torch.arange(count, device=ends.device)
     result = torch.full((count,), -math.inf, device=ends.device)

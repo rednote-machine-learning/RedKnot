@@ -1,5 +1,5 @@
-"""Zero-shell direct-stage non-prefix KV reuse for DeepSeek-V4.1-Flash."""
-from .hardware_profile import HardwareProfile
+"""Zero-shell direct-stage non-prefix KV reuse for DeepSeek-V4.1-Flash (CUDA & Ascend 950DT)."""
+from .hardware_profile import ExecutionConfig, HardwareProfile, check_stage_capacity, estimate_max_stage_rows, resolve_execution_config
 from .selector import (
     DEFAULT_BENCH_KEEP_PCTS,
     DEFAULT_KEEP_PCT,
@@ -22,15 +22,20 @@ __all__ = [
     "BoundBank",
     "DirectPrefill",
     "Document",
+    "ExecutionConfig",
     "HOST_POOL",
     "HardwareProfile",
+    "HostTransferPool",
     "KeepPctSpec",
     "PinnedHostPool",
     "Selector",
+    "check_stage_capacity",
     "document_capture",
+    "estimate_max_stage_rows",
     "keep_pct_tag",
     "parse_keep_pct",
     "parse_keep_pct_list",
+    "resolve_execution_config",
 ]
 
 
@@ -39,7 +44,7 @@ def __getattr__(name):
         from . import bank_store
 
         return getattr(bank_store, name)
-    if name in ("DirectPrefill", "HOST_POOL", "PinnedHostPool"):
+    if name in ("DirectPrefill", "HOST_POOL", "HostTransferPool", "PinnedHostPool"):
         from . import direct_prefill
 
         return getattr(direct_prefill, name)

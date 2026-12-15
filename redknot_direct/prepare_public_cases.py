@@ -10,10 +10,12 @@ import gzip
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import random
 import re
 import string
+import tempfile
 import unicodedata
 import urllib.request
 import zipfile
@@ -22,6 +24,7 @@ from .selector import DEFAULT_BENCH_KEEP_PCTS, parse_keep_pct_list
 ESSAY_URL = "https://codeload.github.com/gkamradt/LLMTest_NeedleInAHaystack/zip/021385d68d3202e37893e9d3cd29011c569abe30"
 ESSAY_HASH = "156d5e8381b3db152189ae802aeeeb3ac1672cbefbd9b16ea8a3b4558423a02a"
 NOISE = "The grass is green. The sky is blue. The sun is yellow. Here we go. There and back again."
+CASES_SCHEMA_VERSION = 2
 
 
 def encoded(obj):
@@ -30,6 +33,73 @@ def encoded(obj):
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
+
+
+def _atomic_write_bytes(path: Path, data: bytes):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False) as handle:
+        tmp = Path(handle.name)
+        handle.write(data)
+        handle.flush()
+        os.fsync(handle.fileno())
+    try:
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _safetensors_shard_aux_fingerprint(path: Path):
+    """Auxiliary shard fingerprint (size + safetensors header + 64 KiB boundary samples)."""
+    size = path.stat().st_size
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        if size <= 131072:
+            digest.update(handle.read())
+        else:
+            head = handle.read(65536)
+            digest.update(head)
+            if len(head) >= 8:
+                header_len = int.from_bytes(head[:8], "little")
+                if 0 < header_len <= min(64 * 1024 * 1024, size - 8) and 8 + header_len > len(head):
+                    handle.seek(len(head))
+                    remaining = 8 + header_len - len(head)
+                    while remaining > 0:
+                        chunk = handle.read(min(65536, remaining))
+                        if not chunk:
+                            break
+                        digest.update(chunk)
+                        remaining -= len(chunk)
+            handle.seek(max(0, size - 65536))
+            digest.update(handle.read(65536))
+    return (path.name, size, digest.hexdigest())
+
+
+def resolve_model_checkpoint_id(model_path):
+    """Derive a checkpoint fingerprint preferring immutable metadata with auxiliary shard signatures."""
+    path = Path(model_path).expanduser()
+    if not path.is_dir():
+        return sha(path.read_bytes()) if path.is_file() else str(model_path)
+    parts = {}
+    # Prefer immutable model metadata and index descriptors.
+    for name in ("config.json", "tokenizer.json", "model.safetensors.index.json", "generation_config.json"):
+        candidate = path / name
+        if candidate.is_file():
+            parts[name] = sha(candidate.read_bytes())
+    # Record HuggingFace immutable snapshot commit hash when inside a snapshots/<rev> directory.
+    resolved = path.resolve()
+    if resolved.parent.name == "snapshots" and len(resolved.name) >= 7:
+        parts["hf_snapshot_revision"] = resolved.name
+    # Auxiliary shard header/boundary signatures distinguish mutated local weights.
+    shards = sorted(
+        _safetensors_shard_aux_fingerprint(p)
+        for p in path.iterdir()
+        if p.is_file() and p.suffix == ".safetensors"
+    )
+    if shards:
+        parts["safetensors_shards_aux"] = shards
+    if not parts:
+        return str(resolved)
+    return sha(encoded(parts))
 
 
 @functools.lru_cache(None)
@@ -151,12 +221,22 @@ def corpus(archive):
     return texts
 
 
-def doc_spans(start, end, ids):
+def doc_spans(start, end, ids, *, source_id=None):
     if end - start < 256:
         return []
     count = max(1, (end - start + 16383) // 16384)
     edges = [start + (end - start) * i // count for i in range(count + 1)]
-    return [dict(input_start=a, input_end=b, document_id=sha(encoded(ids[a:b]))) for a, b in zip(edges, edges[1:])]
+    src = source_id or sha(encoded(ids[start:end]))
+    return [
+        dict(
+            input_start=a,
+            input_end=b,
+            document_id=sha(encoded(ids[a:b])),
+            source_id=src,
+            source_offset=a - start,
+        )
+        for a, b in zip(edges, edges[1:])
+    ]
 
 
 def row(index, prefix, body, suffix, gold, kind):
@@ -306,7 +386,7 @@ def build_parser():
     parser.add_argument("--essay-archive", type=Path)
     parser.add_argument(
         "--checkpoint-id",
-        help="Bank namespace key for the checkpoint. Defaults to the tokenizer.json SHA-256.",
+        help="Bank namespace key for the checkpoint. Defaults to an immutable metadata + shard fingerprint.",
     )
     parser.add_argument("--files", type=Path, nargs="*", default=[])
     parser.add_argument("--question", default="Summarize the document briefly.")
@@ -339,7 +419,7 @@ def main(argv=None):
         raw = gzip.compress(encoded(x), compresslevel=4, mtime=0)
         # Normalize gzip OS header byte across platforms.
         raw = raw[:9] + bytes([255]) + raw[10:]
-        (dst / name).write_bytes(raw)
+        _atomic_write_bytes(dst / name, raw)
         manifest.append(
             dict(
                 index=x["index"],
@@ -377,24 +457,35 @@ def main(argv=None):
             )
     if not groups:
         raise ValueError("No inputs")
-    (dst / "cases.json").write_bytes(encoded(dict(checkpoint_id=args.checkpoint_id or tok.identity, groups=groups)))
-    (dst / "manifest.json").write_bytes(
+    checkpoint_id = args.checkpoint_id or resolve_model_checkpoint_id(args.model)
+    cases_bytes = encoded(
+        dict(
+            cases_schema_version=CASES_SCHEMA_VERSION,
+            checkpoint_id=checkpoint_id,
+            groups=groups,
+        )
+    )
+    _atomic_write_bytes(dst / "cases.json", cases_bytes)
+    _atomic_write_bytes(
+        dst / "manifest.json",
         encoded(
             dict(
+                cases_schema_version=CASES_SCHEMA_VERSION,
                 mode=args.mode,
                 seed=args.seed,
                 ep_size=width,
                 include_full=include_full,
                 keep_pcts=list(keep_pcts),
+                checkpoint_id=checkpoint_id,
                 tokenizer_sha256=tok.identity,
                 corpus_mode=args.haystack if args.mode == "ruler" else None,
                 corpus_sha256=(ESSAY_HASH if args.haystack == "essay" else sha(NOISE.encode()))
                 if args.mode == "ruler"
                 else None,
                 rows=manifest,
-                cases_sha256=sha((dst / "cases.json").read_bytes()),
+                cases_sha256=sha(cases_bytes),
             )
-        )
+        ),
     )
     print(f"{len(manifest)} cases, {len(groups)} EP{width} groups")
 

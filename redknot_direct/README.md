@@ -2,11 +2,11 @@
 
 `redknot_direct` is a self-contained, training-free, zero-shell prefill engine for DeepInfer (`DeepSeek-V4.1-Flash`), leaving `deepinfer/` and the earlier harness in `test/longbench300/` untouched.
 
-Each expert rank serves one independent request (`EP8` or `EP4`, `CP1`):
+Each expert rank serves one independent request (`EP8` or `EP4` on CUDA; single-host `EP8` on Ascend 950DT, `CP1`):
 
-- Layers `L0–L2` run densely over the prompt (auto-chunked to `32K` with double-buffered pinned host `L2` offload on H200 SM90, and `64K` GPU-resident on B300 SM10.3).
-- Offline immutable documents are stored as one atomic `.safetensors` file per unique `(checkpoint_id, left_trim, tokens)` key at **`9.80 KB/token`** (`BF16` Pre-RoPE global KV for `L8/L14/L20` + per-row `INT4` SWA for `L3–L20`, `6.47×` smaller than legacy `63.41 KB/token`; pass `--swa-precision bf16` for lossless SWA).
-- Sparse layers `L3–L20` run progressive suffix-query selection controlled exclusively by `--keep-pct`, followed by pre-MoE `L20` YoCo compaction onto the native `140` consumer rows, untouched native `L21–L39`, and DFlash (`nextn=5`) CUDA-graph decoding.
+- Layers `L0–L2` run densely over the prompt (auto-chunked to `32K` with double-buffered pinned host `L2` offload on H200 SM90, `64K` GPU-resident on B300 SM10.3, and `8K` with host `L2` offload on Ascend 950DT EP8).
+- Offline immutable documents are stored as one atomic `.safetensors` file per unique `(checkpoint_id, capture_version, left_trim, tokens)` key at **`9.80 KB/token`** (`BF16` Pre-RoPE global KV for `L8/L14/L20` + per-row two's-complement `INT4` SWA for `L3–L20`, `6.47×` smaller than legacy `63.41 KB/token`; pass `--swa-precision bf16` for lossless SWA). On Ascend 950DT, banks default to `host` residency (`--bank-residency host` on `bench_repro`) with chunk-streamed CPU offload capture and bounded `<=64 MiB` global KV write chunks; CUDA defaults to `device` residency.
+- Sparse layers `L3–L20` run progressive suffix-query selection controlled exclusively by `--keep-pct`, followed by pre-MoE `L20` YoCo compaction onto the native `140` consumer rows, untouched native `L21–L39`, and DFlash (`nextn=5`) graph decoding.
 - Bit-exact runtime guards (`--complete-consumer`, `--release-layer-temporaries`, `--release-after-final-selection`) are enabled by default.
 
 ## Unified `--keep-pct` Syntax
@@ -21,27 +21,32 @@ Specify 1-, 2-, or 3-stage **incremental** percentages of document body tokens j
 
 Any custom ratio `Stage1[+Stage2[+Stage3]]` with `Stage1 > 0`, trailing zeros optional, no skipped middle stage (e.g. `9+0+3` is rejected), and sum `<= 100` works directly from the CLI (for example `12+3`, `16+4`, `16`). Unlike the legacy harness in `test/longbench300/`, there is **no** forced `<48K` single-stage fallback; default smoothing (`8,24`) and `online_head=128` activate at `>=96K` (`0,0` and `64` below `96K`).
 
-Optional domain flags on `redknot_direct.bench_repro`:
+Optional flags on `redknot_direct.bench_repro`:
 
 - Dense cross-file code: `--span-window 2,6`
 - Disable C2 smoothing: `--span-window 0,0`
-- Contiguous single-document chunks: `--left-overlap 512 --online-head 0`
+- Contiguous single-document chunks: `--left-overlap 512 --online-head 0` (requires `source_id` and `source_offset` provenance emitted by `prepare_public_cases` schema v2)
 - Lossless offline SWA cache: `--swa-precision bf16`
+- Bank residency override: `--bank-residency {auto,host,device}` (`auto` selects `host` on Ascend 950DT, `device` on CUDA)
+- Timing wave overrides: `--warmup`, `--repeats`, `--fixed` / `--no-fixed`
 
 ## Quick Start
 
-Run commands from the repository root using a Python environment with DeepInfer compiled extensions, `safetensors`, `tokenizers`, and `pynvml`.
+Run commands from the repository root using a Python environment with DeepInfer compiled extensions, `safetensors`, `tokenizers`, and `pynvml` (CUDA) or CANN 9.3+ / `torch_npu` (Ascend 950DT).
 
-### 1. Offline CPU tests (no GPU or weights required)
+### 1. Offline CPU tests and Ascend hardware integration tests
 
 ```bash
 python3 -m unittest tests/test_redknot_direct.py -v
+# Single-NPU Ascend 950DT operator & ABI integration tests (auto-skipped off NPU):
+python3.12 -m unittest tests/test_redknot_direct_ascend_ops.py -v
 ```
 
 ### 2. One-command quick start (auto-prepares offline 128K RULER + launches `torch.distributed.run`)
 
 ```bash
-# Default two-stage (9% L2 + 3% L14) vs dense full on 8xH200 or 8xB300
+# Default two-stage (9% L2 + 3% L14) vs dense full on 8xH200, 8xB300, or 8xAscend 950DT
+# (auto-selects 8192 front chunk / 20480 stage capacity / 0.90 memory fraction / host bank on 950DT)
 python3.12 -m redknot_direct --model-path /path/to/DeepSeek-V4.1-Flash-1017 --keep-pct 9+3
 
 # Compare two-stage and three-stage in one model load (single-stage: --keep-pct 20+0)
@@ -118,16 +123,18 @@ Quality summary (same direct engine):
 - **Workloads to keep on dense `full`:** long chain-of-thought thinking generation (sparse KV increases unclosed thinking loops), full-document summarization, global counting (`passage_count`), and workloads already achieving high exact prefix-cache hits.
 - **Compute accounting for multi-stage:** matching the final nominal body percentage (`9+3` = `12%`) processes more cumulative `L3–L20` layer-rows (median `1.282×` on DeepSeek Core 100) than single-stage `12%` because of Stage-1 execution and `L3–L13` promotion replay; judge latency directly by TTFT.
 - **H200 SM90 `65,536`-row MoE limit:** upstream SM90 `moe_topk_gate_forward` requires `<=65,536` selected rows per rank (`9+3` stays at `<=63,747` through `512K`; `20` and `12+4+4` exceed `65,536` at `>=384K`).
+- **Ascend 950DT EP8 capacity budget:** with `91.75 GiB` HBM per NPU (`~75 GiB` model weights), default single-host EP8 settings (`front_chunk=8192`, `stage_capacity=20480`, `memory_fraction=0.90`, `bank_residency=host`) cover `9+3` through `128K` (and `12+4+4` through `64K`). Combinations exceeding `stage_capacity` (such as `128K` `12+4+4`) fail fast during preflight before offline bank build.
 - **Offline bank amortization:** cold document capture pays off once a shared bank is reused across multiple requests (`N*` above), not for one-shot single-use documents.
 
 ## Layout
 
+- `device_backend.py`: shared CUDA / Ascend NPU helpers (accelerator detection, `int16`/`int32` SF ABI, fused transform resolution, unconditional NPU/CPU assertions, stream/event/memory helpers).
 - `selector.py`: unified `parse_keep_pct` / `parse_keep_pct_list`, `Document`, `Selector`, and native `score_suffix`.
-- `bank_store.py`: atomic `.safetensors` bank (`int4` / `bf16` SWA + `bf16` Pre-RoPE global KV), `BoundBank`, and `document_capture`.
-- `direct_prefill.py`: `DirectPrefill` hook for `runner.execute_main_model`, pre-MoE `L20` YoCo compaction, `PromptEmbedding` (`L14` Engram reuse), `PinnedHostPool`, and `FrontFrames`.
-- `hardware_profile.py`: SM90 vs. SM10.3 `EP4`/`EP8` geometry and offload defaults.
+- `bank_store.py`: atomic `.safetensors` bank (`int4` two's-complement / `bf16` SWA + `bf16` Pre-RoPE global KV), `BoundBank` (host/device residency, bounded streaming global writes), `document_capture`, and collective rank-error convergence.
+- `direct_prefill.py`: `DirectPrefill` hook for `runner.execute_main_model`, pre-MoE `L20` YoCo compaction, `PromptEmbedding` (`L14` Engram reuse), `HostTransferPool` (pinned with pageable fallback), and `FrontFrames`.
+- `hardware_profile.py`: SM90, SM10.3, and Ascend 950DT EP8 profiles, unified `resolve_execution_config`, and pre-bank-build `check_stage_capacity`.
 - `h200_dispatch.py`: SM90-only `EPBuffer.dispatch` sync and process-private `tl.int64` row-offset guard.
 - `production_route.py`: splits mixed-length manifests across resident and offloaded waves.
-- `prepare_public_cases.py`: stdlib-only deterministic RULER and custom text/JSONL input builder.
-- `bench_repro.py`, `quality.py`, `telemetry.py`: paired runner, out-of-clock scoring (reusing `test/longbench21/scoring.py` when `--evaluator-cache` is supplied), and NVML GPM telemetry.
+- `prepare_public_cases.py`: stdlib-only deterministic RULER and custom text/JSONL input builder (schema v2 with `source_id`/`source_offset` provenance).
+- `bench_repro.py`, `quality.py`, `telemetry.py`: paired runner with verified-digest resume validation, out-of-clock scoring (reusing `test/longbench21/scoring.py` when `--evaluator-cache` is supplied), and NVML / Ascend NPU telemetry.
 - `runtime/`: minimal native cache, query-compaction, decode-profile, and engine-bridge adapters.
