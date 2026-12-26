@@ -1,5 +1,6 @@
-"""Bind the installed native SWA normalization and RoPE operators."""
+"""Bind the installed native SWA normalization and RoPE operators (CUDA & Ascend 950DT)."""
 import math
+from ..device_backend import assert_device_true, is_device_tensor, norm_weight_or_ones, resolve_fused_transform
 from .contract import require
 
 DIM = 512
@@ -13,22 +14,20 @@ class NativeReuseOps:
         import torch
         from deepinfer import PLATFORM
         from deepinfer.model_executor.layers.linear import ReplicatedLinear
-        from deepinfer.model_executor.layers.tilelang_ops.fused_transform import (
-            CastArgs,
-            NormArgs,
-            RopeArgs,
-            fused_norm_rope_hadamard_cast_store_kvcache,
-        )
+        from deepinfer.model_executor.layers.tilelang_ops import fused_transform
         from deepinfer.model_executor.parallel_utils.parallel_state import PG
 
+        supported_hw = bool(getattr(PLATFORM, "is_npu", False)) or PLATFORM.compute_capability in ((9, 0), (10, 3))
         require(
-            PLATFORM.compute_capability in ((9, 0), (10, 3)) and PG.context_parallel_group().size() == 1,
-            "native cache operators require SM90 or SM103 with CP1",
+            supported_hw and PG.context_parallel_group().size() == 1,
+            "native cache operators require SM90, SM103, or Ascend NPU with CP1",
         )
         obj = cls()
         obj.torch, obj.Linear, obj.PG = torch, ReplicatedLinear, PG
-        obj.NormArgs, obj.RopeArgs, obj.CastArgs = NormArgs, RopeArgs, CastArgs
-        obj.transform = fused_norm_rope_hadamard_cast_store_kvcache
+        obj.NormArgs = fused_transform.NormArgs
+        obj.RopeArgs = fused_transform.RopeArgs
+        obj.CastArgs = fused_transform.CastArgs
+        obj.transform = resolve_fused_transform(fused_transform)
         obj.devices = set()
         return obj
 
@@ -36,14 +35,14 @@ class NativeReuseOps:
         t = self.torch
         require(
             isinstance(value, t.Tensor)
-            and value.is_cuda
+            and is_device_tensor(value)
             and value.dtype == t.bfloat16
             and value.ndim == 2
             and value.shape[1] == DIM
             and (rows is None or value.shape[0] == rows),
             "native canonical KV tensor shape/dtype/device mismatch",
         )
-        t._assert_async(t.isfinite(value).all(), "nonfinite native canonical KV")
+        assert_device_true(t.isfinite(value), "nonfinite native canonical KV", torch_module=t)
         self.devices.add(value.device)
 
     def normalize(self, module, raw):
@@ -56,10 +55,11 @@ class NativeReuseOps:
             and getattr(module.kv_swa_norm, "out_scale", 1.0) == 1.0,
             "finite positive native norm epsilon and unit output scale required",
         )
-        # weight=None is a legal native unweighted RMSNorm, not a missing KV.
+        # weight=None is a legal native unweighted RMSNorm; older fused_transform asserts weight.shape.
+        weight = norm_weight_or_ones(module.kv_swa_norm.weight, DIM, raw.dtype, raw.device, torch_module=self.torch)
         result = self.transform(
             raw,
-            norm_args=self.NormArgs(module.kv_swa_norm.weight, epsilon),
+            norm_args=self.NormArgs(weight, epsilon),
             rope_args=None,
             cast_args=None,
             out_args=None,

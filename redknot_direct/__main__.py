@@ -10,26 +10,24 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from .bench_repro import parse_span_window
-from .prepare_public_cases import main as prepare_cases_main, sha as sha256_bytes
+from .hardware_profile import default_max_model_len, resolve_execution_config
+from .prepare_public_cases import CASES_SCHEMA_VERSION, main as prepare_cases_main, sha as sha256_bytes
 from .selector import DEFAULT_KEEP_PCT, parse_keep_pct_list
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = REPO_ROOT / "benchmark-output" / "redknot-direct"
 
 
-def default_max_model_len(length):
-    headroom = 16384 if length > 262144 else 8192
-    return ((length + headroom + 127) // 128) * 128
-
-
-def default_stage_capacity(length, front_chunk=None):
-    base = 106496 if length > 262144 else 65536
-    if front_chunk is not None and front_chunk > base:
-        return front_chunk
-    return base
+def default_stage_capacity(length, front_chunk=None, *, backend=None):
+    return resolve_execution_config(
+        backend=backend or "cuda",
+        length=length,
+        front_chunk=front_chunk,
+    ).stage_capacity
 
 
 def _custom_cases_tag(args):
@@ -93,10 +91,21 @@ def build_plan(args, *, python_executable=None, base_env=None):
     if not (model_dir / "config.json").is_file() or not tokenizer_path.is_file():
         raise FileNotFoundError(f"Model directory must contain config.json and tokenizer.json: {model_dir}")
 
+    exec_cfg = resolve_execution_config(
+        length=args.length,
+        front_chunk=args.front_chunk,
+        stage_capacity=args.stage_capacity,
+        memory_fraction=args.memory_fraction,
+        env=base_env,
+    )
+    if exec_cfg.backend == "ascend" and args.ep_size != 8:
+        raise ValueError("Ascend 950DT currently supports single-host EP8 only.")
+
     output_dir = args.output_dir.expanduser().resolve()
     bank_dir = args.bank.expanduser().resolve() if args.bank is not None else output_dir / "bank"
 
     prepare_argv = None
+    stale_cache_dir = None
     if args.cases is not None:
         cases_path = args.cases.expanduser().resolve()
         if not cases_path.is_file():
@@ -113,12 +122,17 @@ def build_plan(args, *, python_executable=None, base_env=None):
         reusable = False
         if cases_path.is_file() and manifest_path.is_file():
             manifest = json.loads(manifest_path.read_bytes())
-            reusable = manifest.get("tokenizer_sha256") == tok_sha and manifest.get("ep_size") == args.ep_size
-            if not reusable:
+            if manifest.get("tokenizer_sha256") != tok_sha or manifest.get("ep_size") != args.ep_size:
                 raise ValueError(
                     f"Existing cases directory {cases_dir} was built for a different tokenizer or EP size; "
                     "remove it or choose another --output-dir."
                 )
+            schema_version = int(manifest.get("cases_schema_version", 1))
+            if schema_version < CASES_SCHEMA_VERSION:
+                stale_cache_dir = cases_dir
+                reusable = False
+            else:
+                reusable = True
         if not reusable:
             mode = "custom" if args.files else "ruler"
             prepare_argv = [
@@ -146,16 +160,6 @@ def build_plan(args, *, python_executable=None, base_env=None):
                 prepare_argv.extend(["--question", args.question, "--files", *(str(p.expanduser().resolve()) for p in args.files)])
 
     results_dir = resolve_results_dir(args, output_dir, cases_dir, span_window)
-    max_model_len = args.max_model_len if args.max_model_len is not None else default_max_model_len(args.length)
-    stage_capacity = (
-        args.stage_capacity if args.stage_capacity is not None else default_stage_capacity(args.length, args.front_chunk)
-    )
-    if args.front_chunk is not None and (args.front_chunk < 128 or args.front_chunk > 65536 or args.front_chunk % 128):
-        raise ValueError("--front-chunk must be a multiple of 128 between 128 and 65536.")
-    if stage_capacity < 128 or stage_capacity % 128:
-        raise ValueError("--stage-capacity must be a positive multiple of 128.")
-    if args.front_chunk is not None and stage_capacity < args.front_chunk:
-        raise ValueError("--stage-capacity must be >= --front-chunk.")
 
     env = dict(os.environ if base_env is None else base_env)
     env.setdefault("DEEPINFER_OWN_RENDEZVOUS", "1")
@@ -186,13 +190,16 @@ def build_plan(args, *, python_executable=None, base_env=None):
         str(results_dir),
         "--keep-pct",
         keep_pct_arg,
-        "--stage-capacity",
-        str(stage_capacity),
-        "--memory-fraction",
-        str(args.memory_fraction),
-        "--max-model-len",
-        str(max_model_len),
     ]
+    # Forward only user-explicit overrides so bench_repro resolves hardware defaults from one place.
+    if args.stage_capacity is not None:
+        launch_cmd.extend(["--stage-capacity", str(args.stage_capacity)])
+    if args.memory_fraction is not None:
+        launch_cmd.extend(["--memory-fraction", str(args.memory_fraction)])
+    if args.max_model_len is not None:
+        launch_cmd.extend(["--max-model-len", str(args.max_model_len)])
+    elif args.cases is None:
+        launch_cmd.extend(["--max-model-len", str(default_max_model_len(args.length))])
     if args.skip_full:
         launch_cmd.append("--skip-full")
     if span_window is not None:
@@ -222,7 +229,15 @@ def build_plan(args, *, python_executable=None, base_env=None):
     if args.evaluator_cache is not None:
         launch_cmd.extend(["--evaluator-cache", str(args.evaluator_cache.expanduser().resolve())])
 
-    return dict(prepare_argv=prepare_argv, launch_cmd=launch_cmd, env=env, cases_path=cases_path, results_dir=results_dir)
+    return dict(
+        prepare_argv=prepare_argv,
+        stale_cache_dir=stale_cache_dir,
+        launch_cmd=launch_cmd,
+        env=env,
+        cases_path=cases_path,
+        results_dir=results_dir,
+        resolved_config=exec_cfg,
+    )
 
 
 def build_parser():
@@ -234,7 +249,7 @@ def build_parser():
         help="Comma-separated incremental keep percentages (default: '9+3'; e.g. '9+3,12+4+4', '20+0').",
     )
     p.add_argument("--skip-full", action="store_true", help="Skip the dense full-prefill baseline.")
-    p.add_argument("--ep-size", type=int, choices=(4, 8), default=8, help="Expert-parallel GPU count on this host (default: 8).")
+    p.add_argument("--ep-size", type=int, choices=(4, 8), default=8, help="Expert-parallel device count on this host (default: 8).")
     p.add_argument("--length", type=int, default=131072, help="Target prompt length in tokens (default: 131072).")
     p.add_argument("--per-task", type=int, help="RULER cases per task (default: equal to --ep-size, i.e. 1 wave per task).")
     p.add_argument("--seed", type=int, default=42)
@@ -257,7 +272,12 @@ def build_parser():
     p.add_argument("--front-chunk", type=int)
     p.add_argument("--stage-capacity", type=int)
     p.add_argument("--offload", action=argparse.BooleanOptionalAction, default=None)
-    p.add_argument("--memory-fraction", type=float, default=0.60)
+    p.add_argument(
+        "--memory-fraction",
+        type=float,
+        default=None,
+        help="Override device memory fraction (auto: 0.90 on Ascend 950DT EP8, 0.60 on CUDA).",
+    )
     p.add_argument("--max-model-len", type=int)
     p.add_argument("--complete-consumer", action=argparse.BooleanOptionalAction, default=True)
     p.add_argument("--release-layer-temporaries", action=argparse.BooleanOptionalAction, default=True)
@@ -276,13 +296,26 @@ def main(argv=None):
         plan = build_plan(args)
     except (FileNotFoundError, ValueError) as exc:
         parser.error(str(exc))
+    cfg = plan["resolved_config"]
     if args.dry_run:
+        if plan["stale_cache_dir"] is not None:
+            print("stale-cache: will regenerate", plan["stale_cache_dir"])
         if plan["prepare_argv"] is not None:
             print("prepare:", " ".join([sys.executable, "-m", "redknot_direct.prepare_public_cases", *plan["prepare_argv"]]))
         else:
             print("prepare: reuse", plan["cases_path"])
+        print(
+            "resolved:",
+            f"backend={cfg.backend}",
+            f"front_chunk={cfg.front_chunk_tokens or 'auto'}",
+            f"stage_capacity={cfg.stage_capacity}",
+            f"memory_fraction={cfg.memory_fraction}",
+            f"bank_residency={cfg.bank_residency}",
+        )
         print("launch:", " ".join(plan["launch_cmd"]))
         return
+    if plan["stale_cache_dir"] is not None:
+        shutil.rmtree(plan["stale_cache_dir"])
     if plan["prepare_argv"] is not None:
         prepare_cases_main(plan["prepare_argv"])
     subprocess.run(plan["launch_cmd"], cwd=str(REPO_ROOT), env=plan["env"], check=True)
