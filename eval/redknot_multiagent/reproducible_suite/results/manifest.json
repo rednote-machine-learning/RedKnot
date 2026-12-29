@@ -1,0 +1,69 @@
+{
+  "packaged_at": "2026-12-28 22:55:29",
+  "scripts": {
+    "bench_3agents_2x_qps_repro.py": {
+      "path": "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/multi_agents/benchmarks/bench_3agents_2x_qps_repro.py",
+      "sha256": "f7083abeb82cab721be98636b0d287ffcdd0a75e46a37891b59ecd1bcd8ab347",
+      "bytes": 58580
+    },
+    "run_swepro_100_b16_pd_master.py": {
+      "path": "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/multi_agents/benchmarks/run_swepro_100_b16_pd_master.py",
+      "sha256": "79933c07e9548b02e37e6d8cd4fe1142f6f4d165cb14557fcdaab66a2828dcb4",
+      "bytes": 48180
+    },
+    "reproduce_pd_disagg_benchmark.py": {
+      "path": "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/multi_agents/benchmarks/reproduce_pd_disagg_benchmark.py",
+      "sha256": "5846baea6061377c3416b1ae6877057a16c3b8309406de0b957e602ea70a6852",
+      "bytes": 44747
+    },
+    "run_repro_benchmark.sh": {
+      "path": "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/multi_agents/benchmarks/reproducible_suite/run_repro_benchmark.sh",
+      "sha256": "228305e374a3729b208c92c22a1d9ec24fc2a47d4e3b3ec11eabc7b412249720",
+      "bytes": 5439
+    },
+    "collect_results.py": {
+      "path": "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/multi_agents/benchmarks/reproducible_suite/collect_results.py",
+      "sha256": "13fc60643516b33d659bad0c209b9afd4bb2d5e00f939da0553dcbb767fd683f",
+      "bytes": 4909
+    }
+  },
+  "archived_receipts": {
+    "agents3_report_json": {
+      "source": "/data/temp/bench_3agents_2x_qps_v1/report.json",
+      "archived_rel": "bench_3agents_2x_qps_report.json",
+      "bytes": 65789,
+      "sha256": "672479a83ffcdd43c517f5de3c063745d9bda9ebd8914e7aa4c6053f94659d10"
+    },
+    "agents3_report_md": {
+      "source": "/data/temp/bench_3agents_2x_qps_v1/report.md",
+      "archived_rel": "bench_3agents_2x_qps_report.md",
+      "bytes": 3741,
+      "sha256": "874b08696d453f76cc9ae6d825b46e7607a9f41f1583c19488705feb812c9bc7"
+    },
+    "swepro200_json": {
+      "source": "/data/temp/swepro100_b16_pd_eval_v1/master_comparison.json",
+      "archived_rel": "swepro200_b16_master_comparison.json",
+      "bytes": 4968,
+      "sha256": "b8029d5bdc00212f190c3636673e0cb3266d04b4f1d8e5ea6f4e01e991451a8c"
+    },
+    "swepro200_md": {
+      "source": "/data/temp/swepro100_b16_pd_eval_v1/master_comparison.md",
+      "archived_rel": "swepro200_b16_master_comparison.md",
+      "bytes": 1394,
+      "sha256": "38798be4ee650ad8f22b7678dceff828dabb6cb0559c209c14be9e254526c6c5"
+    },
+    "pd_curve_json": {
+      "source": "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/multi_agents/benchmarks/redknot_pd_repro_b8_b16.json",
+      "archived_rel": "pd_disagg_b8_b16_report.json",
+      "bytes": 55388,
+      "sha256": "452b4e799d5031baa71e3ceb8c46d14b547b5c82173fe1e265aa0decca32e3b3"
+    },
+    "pd_curve_md": {
+      "source": "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/multi_agents/benchmarks/redknot_pd_repro_b8_b16.md",
+      "archived_rel": "pd_disagg_b8_b16_report.md",
+      "bytes": 2364,
+      "sha256": "206d298f67b9a7a214cf5bcbfb3c0fa9e193422d09d610d9c543d64d1091869c"
+    }
+  },
+  "unified_summary": "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/multi_agents/benchmarks/reproducible_suite/results/FINAL_REPRODUCIBLE_SUMMARY.md"
+}
