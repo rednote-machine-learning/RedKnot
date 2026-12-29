@@ -1,0 +1,1695 @@
+{
+  "schema": "redknot-pd-disagg-repro-v1",
+  "timestamp": "2026-12-28 15:37:39",
+  "port": 18410,
+  "model": "deepseek-v4.1-flash",
+  "batch_sizes": [
+    8,
+    16
+  ],
+  "pd_ratios": [
+    "4P4D",
+    "3P5D",
+    "2P6D",
+    "1P7D"
+  ],
+  "sla": {
+    "tpot_ms": 35.0,
+    "ttft_p90_s": 6.0
+  },
+  "live_isolated_p": {
+    "Prefix-Only": {
+      "8": {
+        "batch_size": 8,
+        "wave_wall_s": 11.4704,
+        "p_qps_8gpu": 0.6974,
+        "p_qps_per_gpu": 0.08718,
+        "prefill_tok_s_8gpu": 8344.1,
+        "mean_ttft_s": 6.59,
+        "p50_ttft_s": 7.053,
+        "p90_ttft_s": 11.146,
+        "mean_admit_ms": 762.1,
+        "avg_prompt_tokens": 11963.8,
+        "skip_pct": 0.0
+      },
+      "16": {
+        "batch_size": 16,
+        "wave_wall_s": 21.5054,
+        "p_qps_8gpu": 0.744,
+        "p_qps_per_gpu": 0.093,
+        "prefill_tok_s_8gpu": 8913.0,
+        "mean_ttft_s": 11.508,
+        "p50_ttft_s": 12.06,
+        "p90_ttft_s": 19.298,
+        "mean_admit_ms": 909.5,
+        "avg_prompt_tokens": 11979.9,
+        "skip_pct": 0.0
+      }
+    },
+    "RedKnot-MLA": {
+      "8": {
+        "batch_size": 8,
+        "wave_wall_s": 5.7585,
+        "p_qps_8gpu": 1.3892,
+        "p_qps_per_gpu": 0.17366,
+        "prefill_tok_s_8gpu": 16617.8,
+        "mean_ttft_s": 3.676,
+        "p50_ttft_s": 3.975,
+        "p90_ttft_s": 5.587,
+        "mean_admit_ms": 186.8,
+        "avg_prompt_tokens": 11961.8,
+        "skip_pct": 89.62,
+        "speedup_vs_prefix_x": 1.992,
+        "ttft_p90_speedup_x": 1.995,
+        "hbm_peak_cluster_deep_mib": 5792.5,
+        "hbm_after_release_mib": 0.0
+      },
+      "16": {
+        "batch_size": 16,
+        "wave_wall_s": 11.3588,
+        "p_qps_8gpu": 1.4086,
+        "p_qps_per_gpu": 0.17607,
+        "prefill_tok_s_8gpu": 16872.0,
+        "mean_ttft_s": 6.691,
+        "p50_ttft_s": 6.989,
+        "p90_ttft_s": 10.494,
+        "mean_admit_ms": 357.3,
+        "avg_prompt_tokens": 11977.9,
+        "skip_pct": 89.5,
+        "speedup_vs_prefix_x": 1.893,
+        "ttft_p90_speedup_x": 1.839,
+        "hbm_peak_cluster_deep_mib": 11600.6,
+        "hbm_after_release_mib": 0.0
+      }
+    },
+    "kv_cluster_mib_per_req": 723.1
+  },
+  "live_isolated_d": {
+    "8": {
+      "batch_size": 8,
+      "total_output_tokens": 2048,
+      "decode_span_s": 10.215,
+      "cluster_decode_tok_s_8gpu": 200.5,
+      "per_gpu_decode_tok_s": 25.06,
+      "per_stream_decode_tok_s": 32.6,
+      "tpot_ms": 30.63
+    },
+    "16": {
+      "batch_size": 16,
+      "total_output_tokens": 4096,
+      "decode_span_s": 17.222,
+      "cluster_decode_tok_s_8gpu": 237.8,
+      "per_gpu_decode_tok_s": 29.73,
+      "per_stream_decode_tok_s": 21.4,
+      "tpot_ms": 46.68
+    }
+  },
+  "live_colocated_handoff": {
+    "Prefix-Only": {
+      "8": {
+        "batch_size": 8,
+        "wave_wall_s": 16.028,
+        "qps_8gpu": 0.4991,
+        "qps_per_gpu": 0.06239,
+        "out_tok_s_8gpu": 95.8,
+        "per_stream_decode_tok_s": 22.8,
+        "mean_ttft_s": 6.952,
+        "p90_ttft_s": 10.997,
+        "accuracy": "8/8",
+        "accuracy_pct": 100.0
+      },
+      "16": {
+        "batch_size": 16,
+        "wave_wall_s": 27.371,
+        "qps_8gpu": 0.5846,
+        "qps_per_gpu": 0.07307,
+        "out_tok_s_8gpu": 112.2,
+        "per_stream_decode_tok_s": 12.8,
+        "mean_ttft_s": 11.592,
+        "p90_ttft_s": 19.564,
+        "accuracy": "16/16",
+        "accuracy_pct": 100.0
+      }
+    },
+    "RedKnot-MLA": {
+      "8": {
+        "batch_size": 8,
+        "wave_wall_s": 10.796,
+        "qps_8gpu": 0.741,
+        "qps_per_gpu": 0.09263,
+        "out_tok_s_8gpu": 142.3,
+        "per_stream_decode_tok_s": 30.2,
+        "mean_ttft_s": 3.653,
+        "p90_ttft_s": 5.516,
+        "skip_pct": 89.49,
+        "accuracy": "8/8",
+        "accuracy_pct": 100.0,
+        "speedup_vs_prefix_x": 1.485
+      },
+      "16": {
+        "batch_size": 16,
+        "wave_wall_s": 18.353,
+        "qps_8gpu": 0.8718,
+        "qps_per_gpu": 0.10897,
+        "out_tok_s_8gpu": 167.4,
+        "per_stream_decode_tok_s": 17.6,
+        "mean_ttft_s": 6.665,
+        "p90_ttft_s": 10.469,
+        "skip_pct": 89.56,
+        "accuracy": "16/16",
+        "accuracy_pct": 100.0,
+        "speedup_vs_prefix_x": 1.491
+      }
+    }
+  },
+  "pd_matrix": {
+    "workloads": {
+      "SWE-Pro-V2_OpenCode_MultiAgent": {
+        "meta": {
+          "name": "SWE-Pro-V2_OpenCode_MultiAgent",
+          "avg_prompt_tok": 14520.0,
+          "avg_out_tok": 387.0,
+          "calls_per_task": 13.0,
+          "frac_prefix": 0.4,
+          "frac_cross": 0.5,
+          "frac_cold": 0.1
+        },
+        "by_batch_size": {
+          "B=8": {
+            "Prefix-Only": {
+              "Colocated": {
+                "qps_per_gpu": 0.03342,
+                "tasks_per_hr_per_gpu": 9.25,
+                "out_tok_s_per_gpu": 12.93,
+                "p_util_pct": 34.1,
+                "d_util_pct": 65.9,
+                "ttft_p90_s": 7.69,
+                "tpot_ms": 39.14,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.03238,
+                "tasks_per_hr_per_gpu": 8.97,
+                "out_tok_s_per_gpu": 12.53,
+                "p_util_pct": 66.4,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 3.78,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 554.6,
+                "kv_tx_ms_400g": 13.87,
+                "meets_sla": true
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.03659,
+                "tasks_per_hr_per_gpu": 10.13,
+                "out_tok_s_per_gpu": 14.16,
+                "p_util_pct": 100.0,
+                "d_util_pct": 90.4,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 3.78,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 554.6,
+                "kv_tx_ms_400g": 13.87,
+                "meets_sla": true
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.02439,
+                "tasks_per_hr_per_gpu": 6.76,
+                "out_tok_s_per_gpu": 9.44,
+                "p_util_pct": 100.0,
+                "d_util_pct": 50.2,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 3.78,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 554.6,
+                "kv_tx_ms_400g": 13.87,
+                "meets_sla": true
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.0122,
+                "tasks_per_hr_per_gpu": 3.38,
+                "out_tok_s_per_gpu": 4.72,
+                "p_util_pct": 100.0,
+                "d_util_pct": 21.5,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 3.78,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 554.6,
+                "kv_tx_ms_400g": 13.87,
+                "meets_sla": true
+              }
+            },
+            "RedKnot-MLA": {
+              "Colocated": {
+                "qps_per_gpu": 0.0421,
+                "tasks_per_hr_per_gpu": 11.66,
+                "out_tok_s_per_gpu": 16.29,
+                "p_util_pct": 28.3,
+                "d_util_pct": 71.7,
+                "ttft_p90_s": 4.91,
+                "tpot_ms": 33.78,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.03238,
+                "tasks_per_hr_per_gpu": 8.97,
+                "out_tok_s_per_gpu": 12.53,
+                "p_util_pct": 43.7,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.6,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 177.3,
+                "kv_tx_ms_400g": 4.43,
+                "meets_sla": true
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.04048,
+                "tasks_per_hr_per_gpu": 11.21,
+                "out_tok_s_per_gpu": 15.66,
+                "p_util_pct": 72.8,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.6,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 177.3,
+                "kv_tx_ms_400g": 4.43,
+                "meets_sla": true
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.03706,
+                "tasks_per_hr_per_gpu": 10.26,
+                "out_tok_s_per_gpu": 14.34,
+                "p_util_pct": 100.0,
+                "d_util_pct": 76.3,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.6,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 177.3,
+                "kv_tx_ms_400g": 4.43,
+                "meets_sla": true
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.01853,
+                "tasks_per_hr_per_gpu": 5.13,
+                "out_tok_s_per_gpu": 7.17,
+                "p_util_pct": 100.0,
+                "d_util_pct": 32.7,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.6,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 177.3,
+                "kv_tx_ms_400g": 4.43,
+                "meets_sla": true
+              }
+            },
+            "speedup_rk_vs_prefix": {
+              "Colocated": {
+                "qps_speedup_x": 1.26,
+                "ttft_p90_speedup_x": 1.566
+              },
+              "4P4D": {
+                "qps_speedup_x": 1.0,
+                "ttft_p90_speedup_x": 1.454
+              },
+              "3P5D": {
+                "qps_speedup_x": 1.106,
+                "ttft_p90_speedup_x": 1.454
+              },
+              "2P6D": {
+                "qps_speedup_x": 1.519,
+                "ttft_p90_speedup_x": 1.454
+              },
+              "1P7D": {
+                "qps_speedup_x": 1.519,
+                "ttft_p90_speedup_x": 1.454
+              }
+            }
+          },
+          "B=16": {
+            "Prefix-Only": {
+              "Colocated": {
+                "qps_per_gpu": 0.0362,
+                "tasks_per_hr_per_gpu": 10.02,
+                "out_tok_s_per_gpu": 14.01,
+                "p_util_pct": 35.0,
+                "d_util_pct": 65.0,
+                "ttft_p90_s": 12.58,
+                "tpot_ms": 64.42,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.0384,
+                "tasks_per_hr_per_gpu": 10.64,
+                "out_tok_s_per_gpu": 14.86,
+                "p_util_pct": 74.6,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 6.14,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 554.6,
+                "kv_tx_ms_400g": 13.87,
+                "meets_sla": false
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.0386,
+                "tasks_per_hr_per_gpu": 10.69,
+                "out_tok_s_per_gpu": 14.94,
+                "p_util_pct": 100.0,
+                "d_util_pct": 80.4,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 6.14,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 554.6,
+                "kv_tx_ms_400g": 13.87,
+                "meets_sla": false
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.02573,
+                "tasks_per_hr_per_gpu": 7.13,
+                "out_tok_s_per_gpu": 9.96,
+                "p_util_pct": 100.0,
+                "d_util_pct": 44.7,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 6.14,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 554.6,
+                "kv_tx_ms_400g": 13.87,
+                "meets_sla": false
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.01287,
+                "tasks_per_hr_per_gpu": 3.56,
+                "out_tok_s_per_gpu": 4.98,
+                "p_util_pct": 100.0,
+                "d_util_pct": 19.1,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 6.14,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 554.6,
+                "kv_tx_ms_400g": 13.87,
+                "meets_sla": false
+              }
+            },
+            "RedKnot-MLA": {
+              "Colocated": {
+                "qps_per_gpu": 0.04535,
+                "tasks_per_hr_per_gpu": 12.56,
+                "out_tok_s_per_gpu": 17.55,
+                "p_util_pct": 29.9,
+                "d_util_pct": 70.1,
+                "ttft_p90_s": 8.18,
+                "tpot_ms": 55.45,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.0384,
+                "tasks_per_hr_per_gpu": 10.64,
+                "out_tok_s_per_gpu": 14.86,
+                "p_util_pct": 50.7,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 4.2,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 177.3,
+                "kv_tx_ms_400g": 4.43,
+                "meets_sla": false
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.04801,
+                "tasks_per_hr_per_gpu": 13.29,
+                "out_tok_s_per_gpu": 18.58,
+                "p_util_pct": 84.5,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 4.2,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 177.3,
+                "kv_tx_ms_400g": 4.43,
+                "meets_sla": false
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.03786,
+                "tasks_per_hr_per_gpu": 10.48,
+                "out_tok_s_per_gpu": 14.65,
+                "p_util_pct": 100.0,
+                "d_util_pct": 65.7,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.2,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 177.3,
+                "kv_tx_ms_400g": 4.43,
+                "meets_sla": false
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.01893,
+                "tasks_per_hr_per_gpu": 5.24,
+                "out_tok_s_per_gpu": 7.33,
+                "p_util_pct": 100.0,
+                "d_util_pct": 28.2,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.2,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 177.3,
+                "kv_tx_ms_400g": 4.43,
+                "meets_sla": false
+              }
+            },
+            "speedup_rk_vs_prefix": {
+              "Colocated": {
+                "qps_speedup_x": 1.253,
+                "ttft_p90_speedup_x": 1.538
+              },
+              "4P4D": {
+                "qps_speedup_x": 1.0,
+                "ttft_p90_speedup_x": 1.462
+              },
+              "3P5D": {
+                "qps_speedup_x": 1.244,
+                "ttft_p90_speedup_x": 1.462
+              },
+              "2P6D": {
+                "qps_speedup_x": 1.471,
+                "ttft_p90_speedup_x": 1.462
+              },
+              "1P7D": {
+                "qps_speedup_x": 1.471,
+                "ttft_p90_speedup_x": 1.462
+              }
+            }
+          }
+        },
+        "best_max_throughput": {
+          "pd_ratio": "3P5D",
+          "batch_size": 16,
+          "qps_per_gpu": 0.04801,
+          "tasks_per_hr_per_gpu": 13.29,
+          "out_tok_s_per_gpu": 18.58,
+          "p_util_pct": 84.5,
+          "d_util_pct": 100.0,
+          "bottleneck": "D-Bound",
+          "ttft_p90_s": 4.2,
+          "tpot_ms": 46.68,
+          "kv_tx_mb": 177.3,
+          "kv_tx_ms_400g": 4.43,
+          "meets_sla": false,
+          "vs_same_pd_prefix_qps_x": 1.244,
+          "vs_coloc_prefix_qps_x": 1.326,
+          "vs_coloc_prefix_ttft_x": 2.995
+        },
+        "best_under_sla": {
+          "pd_ratio": "3P5D",
+          "batch_size": 8,
+          "qps_per_gpu": 0.04048,
+          "tasks_per_hr_per_gpu": 11.21,
+          "out_tok_s_per_gpu": 15.66,
+          "p_util_pct": 72.8,
+          "d_util_pct": 100.0,
+          "bottleneck": "D-Bound",
+          "ttft_p90_s": 2.6,
+          "tpot_ms": 30.63,
+          "kv_tx_mb": 177.3,
+          "kv_tx_ms_400g": 4.43,
+          "meets_sla": true,
+          "vs_same_pd_prefix_qps_x": 1.106,
+          "vs_coloc_prefix_qps_x": 1.211,
+          "vs_coloc_prefix_ttft_x": 2.958
+        }
+      },
+      "SWE-Pro-V2_Pi_2Stage": {
+        "meta": {
+          "name": "SWE-Pro-V2_Pi_2Stage",
+          "avg_prompt_tok": 12044.0,
+          "avg_out_tok": 620.0,
+          "calls_per_task": 21.33,
+          "frac_prefix": 0.72,
+          "frac_cross": 0.2,
+          "frac_cold": 0.08
+        },
+        "by_batch_size": {
+          "B=8": {
+            "Prefix-Only": {
+              "Colocated": {
+                "qps_per_gpu": 0.02891,
+                "tasks_per_hr_per_gpu": 4.88,
+                "out_tok_s_per_gpu": 17.93,
+                "p_util_pct": 17.3,
+                "d_util_pct": 82.7,
+                "ttft_p90_s": 4.92,
+                "tpot_ms": 35.42,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.02021,
+                "tasks_per_hr_per_gpu": 3.41,
+                "out_tok_s_per_gpu": 12.53,
+                "p_util_pct": 24.3,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.56,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 245.8,
+                "kv_tx_ms_400g": 6.14,
+                "meets_sla": true
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.02526,
+                "tasks_per_hr_per_gpu": 4.26,
+                "out_tok_s_per_gpu": 15.66,
+                "p_util_pct": 40.5,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.56,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 245.8,
+                "kv_tx_ms_400g": 6.14,
+                "meets_sla": true
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.03032,
+                "tasks_per_hr_per_gpu": 5.12,
+                "out_tok_s_per_gpu": 18.8,
+                "p_util_pct": 72.8,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.56,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 245.8,
+                "kv_tx_ms_400g": 6.14,
+                "meets_sla": true
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.02081,
+                "tasks_per_hr_per_gpu": 3.51,
+                "out_tok_s_per_gpu": 12.9,
+                "p_util_pct": 100.0,
+                "d_util_pct": 58.8,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.56,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 245.8,
+                "kv_tx_ms_400g": 6.14,
+                "meets_sla": true
+              }
+            },
+            "RedKnot-MLA": {
+              "Colocated": {
+                "qps_per_gpu": 0.03154,
+                "tasks_per_hr_per_gpu": 5.32,
+                "out_tok_s_per_gpu": 19.56,
+                "p_util_pct": 15.2,
+                "d_util_pct": 84.8,
+                "ttft_p90_s": 3.81,
+                "tpot_ms": 33.27,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.02021,
+                "tasks_per_hr_per_gpu": 3.41,
+                "out_tok_s_per_gpu": 12.53,
+                "p_util_pct": 19.6,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.09,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 120.5,
+                "kv_tx_ms_400g": 3.01,
+                "meets_sla": true
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.02526,
+                "tasks_per_hr_per_gpu": 4.26,
+                "out_tok_s_per_gpu": 15.66,
+                "p_util_pct": 32.6,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.09,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 120.5,
+                "kv_tx_ms_400g": 3.01,
+                "meets_sla": true
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.03032,
+                "tasks_per_hr_per_gpu": 5.12,
+                "out_tok_s_per_gpu": 18.8,
+                "p_util_pct": 58.7,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.09,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 120.5,
+                "kv_tx_ms_400g": 3.01,
+                "meets_sla": true
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.02581,
+                "tasks_per_hr_per_gpu": 4.36,
+                "out_tok_s_per_gpu": 16.0,
+                "p_util_pct": 100.0,
+                "d_util_pct": 73.0,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.09,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 120.5,
+                "kv_tx_ms_400g": 3.01,
+                "meets_sla": true
+              }
+            },
+            "speedup_rk_vs_prefix": {
+              "Colocated": {
+                "qps_speedup_x": 1.091,
+                "ttft_p90_speedup_x": 1.291
+              },
+              "4P4D": {
+                "qps_speedup_x": 1.0,
+                "ttft_p90_speedup_x": 1.225
+              },
+              "3P5D": {
+                "qps_speedup_x": 1.0,
+                "ttft_p90_speedup_x": 1.225
+              },
+              "2P6D": {
+                "qps_speedup_x": 1.0,
+                "ttft_p90_speedup_x": 1.225
+              },
+              "1P7D": {
+                "qps_speedup_x": 1.24,
+                "ttft_p90_speedup_x": 1.225
+              }
+            }
+          },
+          "B=16": {
+            "Prefix-Only": {
+              "Colocated": {
+                "qps_per_gpu": 0.03238,
+                "tasks_per_hr_per_gpu": 5.46,
+                "out_tok_s_per_gpu": 20.07,
+                "p_util_pct": 18.7,
+                "d_util_pct": 81.3,
+                "ttft_p90_s": 7.2,
+                "tpot_ms": 56.2,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.02397,
+                "tasks_per_hr_per_gpu": 4.05,
+                "out_tok_s_per_gpu": 14.86,
+                "p_util_pct": 27.8,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 3.66,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 245.8,
+                "kv_tx_ms_400g": 6.14,
+                "meets_sla": false
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.02996,
+                "tasks_per_hr_per_gpu": 5.06,
+                "out_tok_s_per_gpu": 18.58,
+                "p_util_pct": 46.3,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 3.66,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 245.8,
+                "kv_tx_ms_400g": 6.14,
+                "meets_sla": false
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.03596,
+                "tasks_per_hr_per_gpu": 6.07,
+                "out_tok_s_per_gpu": 22.29,
+                "p_util_pct": 83.4,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 3.66,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 245.8,
+                "kv_tx_ms_400g": 6.14,
+                "meets_sla": false
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.02155,
+                "tasks_per_hr_per_gpu": 3.64,
+                "out_tok_s_per_gpu": 13.36,
+                "p_util_pct": 100.0,
+                "d_util_pct": 51.4,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 3.66,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 245.8,
+                "kv_tx_ms_400g": 6.14,
+                "meets_sla": false
+              }
+            },
+            "RedKnot-MLA": {
+              "Colocated": {
+                "qps_per_gpu": 0.03538,
+                "tasks_per_hr_per_gpu": 5.97,
+                "out_tok_s_per_gpu": 21.93,
+                "p_util_pct": 16.8,
+                "d_util_pct": 83.2,
+                "ttft_p90_s": 5.44,
+                "tpot_ms": 52.62,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.02397,
+                "tasks_per_hr_per_gpu": 4.05,
+                "out_tok_s_per_gpu": 14.86,
+                "p_util_pct": 22.9,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.89,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 120.5,
+                "kv_tx_ms_400g": 3.01,
+                "meets_sla": false
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.02996,
+                "tasks_per_hr_per_gpu": 5.06,
+                "out_tok_s_per_gpu": 18.58,
+                "p_util_pct": 38.1,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.89,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 120.5,
+                "kv_tx_ms_400g": 3.01,
+                "meets_sla": false
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.03596,
+                "tasks_per_hr_per_gpu": 6.07,
+                "out_tok_s_per_gpu": 22.29,
+                "p_util_pct": 68.6,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.89,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 120.5,
+                "kv_tx_ms_400g": 3.01,
+                "meets_sla": false
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.02622,
+                "tasks_per_hr_per_gpu": 4.43,
+                "out_tok_s_per_gpu": 16.26,
+                "p_util_pct": 100.0,
+                "d_util_pct": 62.5,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.89,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 120.5,
+                "kv_tx_ms_400g": 3.01,
+                "meets_sla": false
+              }
+            },
+            "speedup_rk_vs_prefix": {
+              "Colocated": {
+                "qps_speedup_x": 1.093,
+                "ttft_p90_speedup_x": 1.324
+              },
+              "4P4D": {
+                "qps_speedup_x": 1.0,
+                "ttft_p90_speedup_x": 1.266
+              },
+              "3P5D": {
+                "qps_speedup_x": 1.0,
+                "ttft_p90_speedup_x": 1.266
+              },
+              "2P6D": {
+                "qps_speedup_x": 1.0,
+                "ttft_p90_speedup_x": 1.266
+              },
+              "1P7D": {
+                "qps_speedup_x": 1.217,
+                "ttft_p90_speedup_x": 1.266
+              }
+            }
+          }
+        },
+        "best_max_throughput": {
+          "pd_ratio": "2P6D",
+          "batch_size": 16,
+          "qps_per_gpu": 0.03596,
+          "tasks_per_hr_per_gpu": 6.07,
+          "out_tok_s_per_gpu": 22.29,
+          "p_util_pct": 68.6,
+          "d_util_pct": 100.0,
+          "bottleneck": "D-Bound",
+          "ttft_p90_s": 2.89,
+          "tpot_ms": 46.68,
+          "kv_tx_mb": 120.5,
+          "kv_tx_ms_400g": 3.01,
+          "meets_sla": false,
+          "vs_same_pd_prefix_qps_x": 1.0,
+          "vs_coloc_prefix_qps_x": 1.111,
+          "vs_coloc_prefix_ttft_x": 2.491
+        },
+        "best_under_sla": {
+          "pd_ratio": "2P6D",
+          "batch_size": 8,
+          "qps_per_gpu": 0.03032,
+          "tasks_per_hr_per_gpu": 5.12,
+          "out_tok_s_per_gpu": 18.8,
+          "p_util_pct": 58.7,
+          "d_util_pct": 100.0,
+          "bottleneck": "D-Bound",
+          "ttft_p90_s": 2.09,
+          "tpot_ms": 30.63,
+          "kv_tx_mb": 120.5,
+          "kv_tx_ms_400g": 3.01,
+          "meets_sla": true,
+          "vs_same_pd_prefix_qps_x": 1.0,
+          "vs_coloc_prefix_qps_x": 1.049,
+          "vs_coloc_prefix_ttft_x": 2.354
+        }
+      },
+      "MultiAgent_Coding_CrossHandoff_384tok": {
+        "meta": {
+          "name": "MultiAgent_Coding_CrossHandoff_384tok",
+          "avg_prompt_tok": 16000.0,
+          "avg_out_tok": 384.0,
+          "calls_per_task": 16.0,
+          "frac_prefix": 0.0,
+          "frac_cross": 1.0,
+          "frac_cold": 0.0
+        },
+        "by_batch_size": {
+          "B=8": {
+            "Prefix-Only": {
+              "Colocated": {
+                "qps_per_gpu": 0.02685,
+                "tasks_per_hr_per_gpu": 6.04,
+                "out_tok_s_per_gpu": 10.31,
+                "p_util_pct": 41.2,
+                "d_util_pct": 58.8,
+                "ttft_p90_s": 11.15,
+                "tpot_ms": 43.8,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.03239,
+                "tasks_per_hr_per_gpu": 7.29,
+                "out_tok_s_per_gpu": 12.44,
+                "p_util_pct": 100.0,
+                "d_util_pct": 99.3,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 5.3,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 967.1,
+                "kv_tx_ms_400g": 24.18,
+                "meets_sla": true
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.02429,
+                "tasks_per_hr_per_gpu": 5.47,
+                "out_tok_s_per_gpu": 9.33,
+                "p_util_pct": 100.0,
+                "d_util_pct": 59.6,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 5.3,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 967.1,
+                "kv_tx_ms_400g": 24.18,
+                "meets_sla": true
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.01619,
+                "tasks_per_hr_per_gpu": 3.64,
+                "out_tok_s_per_gpu": 6.22,
+                "p_util_pct": 100.0,
+                "d_util_pct": 33.1,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 5.3,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 967.1,
+                "kv_tx_ms_400g": 24.18,
+                "meets_sla": true
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.0081,
+                "tasks_per_hr_per_gpu": 1.82,
+                "out_tok_s_per_gpu": 3.11,
+                "p_util_pct": 100.0,
+                "d_util_pct": 14.2,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 5.3,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 967.1,
+                "kv_tx_ms_400g": 24.18,
+                "meets_sla": true
+              }
+            },
+            "RedKnot-MLA": {
+              "Colocated": {
+                "qps_per_gpu": 0.04125,
+                "tasks_per_hr_per_gpu": 9.28,
+                "out_tok_s_per_gpu": 15.84,
+                "p_util_pct": 31.8,
+                "d_util_pct": 68.2,
+                "ttft_p90_s": 5.59,
+                "tpot_ms": 33.06,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.03263,
+                "tasks_per_hr_per_gpu": 7.34,
+                "out_tok_s_per_gpu": 12.53,
+                "p_util_pct": 50.4,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.94,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 135.4,
+                "kv_tx_ms_400g": 3.38,
+                "meets_sla": true
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.04079,
+                "tasks_per_hr_per_gpu": 9.18,
+                "out_tok_s_per_gpu": 15.66,
+                "p_util_pct": 83.9,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 2.94,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 135.4,
+                "kv_tx_ms_400g": 3.38,
+                "meets_sla": true
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.0324,
+                "tasks_per_hr_per_gpu": 7.29,
+                "out_tok_s_per_gpu": 12.44,
+                "p_util_pct": 100.0,
+                "d_util_pct": 66.2,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.94,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 135.4,
+                "kv_tx_ms_400g": 3.38,
+                "meets_sla": true
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.0162,
+                "tasks_per_hr_per_gpu": 3.64,
+                "out_tok_s_per_gpu": 6.22,
+                "p_util_pct": 100.0,
+                "d_util_pct": 28.4,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.94,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 135.4,
+                "kv_tx_ms_400g": 3.38,
+                "meets_sla": true
+              }
+            },
+            "speedup_rk_vs_prefix": {
+              "Colocated": {
+                "qps_speedup_x": 1.536,
+                "ttft_p90_speedup_x": 1.995
+              },
+              "4P4D": {
+                "qps_speedup_x": 1.007,
+                "ttft_p90_speedup_x": 1.803
+              },
+              "3P5D": {
+                "qps_speedup_x": 1.679,
+                "ttft_p90_speedup_x": 1.803
+              },
+              "2P6D": {
+                "qps_speedup_x": 2.001,
+                "ttft_p90_speedup_x": 1.803
+              },
+              "1P7D": {
+                "qps_speedup_x": 2.0,
+                "ttft_p90_speedup_x": 1.803
+              }
+            }
+          },
+          "B=16": {
+            "Prefix-Only": {
+              "Colocated": {
+                "qps_per_gpu": 0.02855,
+                "tasks_per_hr_per_gpu": 6.42,
+                "out_tok_s_per_gpu": 10.96,
+                "p_util_pct": 41.0,
+                "d_util_pct": 59.0,
+                "ttft_p90_s": 19.3,
+                "tpot_ms": 74.69,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.03458,
+                "tasks_per_hr_per_gpu": 7.78,
+                "out_tok_s_per_gpu": 13.28,
+                "p_util_pct": 100.0,
+                "d_util_pct": 89.4,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 9.23,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 967.1,
+                "kv_tx_ms_400g": 24.18,
+                "meets_sla": false
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.02594,
+                "tasks_per_hr_per_gpu": 5.84,
+                "out_tok_s_per_gpu": 9.96,
+                "p_util_pct": 100.0,
+                "d_util_pct": 53.6,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 9.23,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 967.1,
+                "kv_tx_ms_400g": 24.18,
+                "meets_sla": false
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.01729,
+                "tasks_per_hr_per_gpu": 3.89,
+                "out_tok_s_per_gpu": 6.64,
+                "p_util_pct": 100.0,
+                "d_util_pct": 29.8,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 9.23,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 967.1,
+                "kv_tx_ms_400g": 24.18,
+                "meets_sla": false
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.00865,
+                "tasks_per_hr_per_gpu": 1.95,
+                "out_tok_s_per_gpu": 3.32,
+                "p_util_pct": 100.0,
+                "d_util_pct": 12.8,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 9.23,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 967.1,
+                "kv_tx_ms_400g": 24.18,
+                "meets_sla": false
+              }
+            },
+            "RedKnot-MLA": {
+              "Colocated": {
+                "qps_per_gpu": 0.04293,
+                "tasks_per_hr_per_gpu": 9.66,
+                "out_tok_s_per_gpu": 16.48,
+                "p_util_pct": 32.6,
+                "d_util_pct": 67.4,
+                "ttft_p90_s": 10.49,
+                "tpot_ms": 56.76,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.0387,
+                "tasks_per_hr_per_gpu": 8.71,
+                "out_tok_s_per_gpu": 14.86,
+                "p_util_pct": 58.8,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 5.36,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 135.4,
+                "kv_tx_ms_400g": 3.38,
+                "meets_sla": false
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.04838,
+                "tasks_per_hr_per_gpu": 10.89,
+                "out_tok_s_per_gpu": 18.58,
+                "p_util_pct": 98.1,
+                "d_util_pct": 100.0,
+                "bottleneck": "D-Bound",
+                "ttft_p90_s": 5.36,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 135.4,
+                "kv_tx_ms_400g": 3.38,
+                "meets_sla": false
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.03289,
+                "tasks_per_hr_per_gpu": 7.4,
+                "out_tok_s_per_gpu": 12.63,
+                "p_util_pct": 100.0,
+                "d_util_pct": 56.7,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 5.36,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 135.4,
+                "kv_tx_ms_400g": 3.38,
+                "meets_sla": false
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.01645,
+                "tasks_per_hr_per_gpu": 3.7,
+                "out_tok_s_per_gpu": 6.32,
+                "p_util_pct": 100.0,
+                "d_util_pct": 24.3,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 5.36,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 135.4,
+                "kv_tx_ms_400g": 3.38,
+                "meets_sla": false
+              }
+            },
+            "speedup_rk_vs_prefix": {
+              "Colocated": {
+                "qps_speedup_x": 1.504,
+                "ttft_p90_speedup_x": 1.84
+              },
+              "4P4D": {
+                "qps_speedup_x": 1.119,
+                "ttft_p90_speedup_x": 1.722
+              },
+              "3P5D": {
+                "qps_speedup_x": 1.865,
+                "ttft_p90_speedup_x": 1.722
+              },
+              "2P6D": {
+                "qps_speedup_x": 1.902,
+                "ttft_p90_speedup_x": 1.722
+              },
+              "1P7D": {
+                "qps_speedup_x": 1.902,
+                "ttft_p90_speedup_x": 1.722
+              }
+            }
+          }
+        },
+        "best_max_throughput": {
+          "pd_ratio": "3P5D",
+          "batch_size": 16,
+          "qps_per_gpu": 0.04838,
+          "tasks_per_hr_per_gpu": 10.89,
+          "out_tok_s_per_gpu": 18.58,
+          "p_util_pct": 98.1,
+          "d_util_pct": 100.0,
+          "bottleneck": "D-Bound",
+          "ttft_p90_s": 5.36,
+          "tpot_ms": 46.68,
+          "kv_tx_mb": 135.4,
+          "kv_tx_ms_400g": 3.38,
+          "meets_sla": false,
+          "vs_same_pd_prefix_qps_x": 1.865,
+          "vs_coloc_prefix_qps_x": 1.695,
+          "vs_coloc_prefix_ttft_x": 3.601
+        },
+        "best_under_sla": {
+          "pd_ratio": "3P5D",
+          "batch_size": 8,
+          "qps_per_gpu": 0.04079,
+          "tasks_per_hr_per_gpu": 9.18,
+          "out_tok_s_per_gpu": 15.66,
+          "p_util_pct": 83.9,
+          "d_util_pct": 100.0,
+          "bottleneck": "D-Bound",
+          "ttft_p90_s": 2.94,
+          "tpot_ms": 30.63,
+          "kv_tx_mb": 135.4,
+          "kv_tx_ms_400g": 3.38,
+          "meets_sla": true,
+          "vs_same_pd_prefix_qps_x": 1.679,
+          "vs_coloc_prefix_qps_x": 1.519,
+          "vs_coloc_prefix_ttft_x": 3.793
+        }
+      },
+      "MultiAgent_ToolCall_96tok": {
+        "meta": {
+          "name": "MultiAgent_ToolCall_96tok",
+          "avg_prompt_tok": 16000.0,
+          "avg_out_tok": 96.0,
+          "calls_per_task": 16.0,
+          "frac_prefix": 0.33,
+          "frac_cross": 0.67,
+          "frac_cold": 0.0
+        },
+        "by_batch_size": {
+          "B=8": {
+            "Prefix-Only": {
+              "Colocated": {
+                "qps_per_gpu": 0.059,
+                "tasks_per_hr_per_gpu": 13.28,
+                "out_tok_s_per_gpu": 5.66,
+                "p_util_pct": 70.5,
+                "d_util_pct": 29.5,
+                "ttft_p90_s": 8.29,
+                "tpot_ms": 39.96,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.0416,
+                "tasks_per_hr_per_gpu": 9.36,
+                "out_tok_s_per_gpu": 3.99,
+                "p_util_pct": 100.0,
+                "d_util_pct": 31.9,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.04,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 673.5,
+                "kv_tx_ms_400g": 16.84,
+                "meets_sla": true
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.0312,
+                "tasks_per_hr_per_gpu": 7.02,
+                "out_tok_s_per_gpu": 3.0,
+                "p_util_pct": 100.0,
+                "d_util_pct": 19.1,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.04,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 673.5,
+                "kv_tx_ms_400g": 16.84,
+                "meets_sla": true
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.0208,
+                "tasks_per_hr_per_gpu": 4.68,
+                "out_tok_s_per_gpu": 2.0,
+                "p_util_pct": 100.0,
+                "d_util_pct": 10.6,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.04,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 673.5,
+                "kv_tx_ms_400g": 16.84,
+                "meets_sla": true
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.0104,
+                "tasks_per_hr_per_gpu": 2.34,
+                "out_tok_s_per_gpu": 1.0,
+                "p_util_pct": 100.0,
+                "d_util_pct": 4.6,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.04,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 673.5,
+                "kv_tx_ms_400g": 16.84,
+                "meets_sla": true
+              }
+            },
+            "RedKnot-MLA": {
+              "Colocated": {
+                "qps_per_gpu": 0.09148,
+                "tasks_per_hr_per_gpu": 20.58,
+                "out_tok_s_per_gpu": 8.78,
+                "p_util_pct": 62.5,
+                "d_util_pct": 37.5,
+                "ttft_p90_s": 4.57,
+                "tpot_ms": 32.77,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.07304,
+                "tasks_per_hr_per_gpu": 16.43,
+                "out_tok_s_per_gpu": 7.01,
+                "p_util_pct": 100.0,
+                "d_util_pct": 56.0,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.47,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 116.2,
+                "kv_tx_ms_400g": 2.91,
+                "meets_sla": true
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.05478,
+                "tasks_per_hr_per_gpu": 12.33,
+                "out_tok_s_per_gpu": 5.26,
+                "p_util_pct": 100.0,
+                "d_util_pct": 33.6,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.47,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 116.2,
+                "kv_tx_ms_400g": 2.91,
+                "meets_sla": true
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.03652,
+                "tasks_per_hr_per_gpu": 8.22,
+                "out_tok_s_per_gpu": 3.51,
+                "p_util_pct": 100.0,
+                "d_util_pct": 18.7,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.47,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 116.2,
+                "kv_tx_ms_400g": 2.91,
+                "meets_sla": true
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.01826,
+                "tasks_per_hr_per_gpu": 4.11,
+                "out_tok_s_per_gpu": 1.75,
+                "p_util_pct": 100.0,
+                "d_util_pct": 8.0,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 2.47,
+                "tpot_ms": 30.63,
+                "kv_tx_mb": 116.2,
+                "kv_tx_ms_400g": 2.91,
+                "meets_sla": true
+              }
+            },
+            "speedup_rk_vs_prefix": {
+              "Colocated": {
+                "qps_speedup_x": 1.551,
+                "ttft_p90_speedup_x": 1.814
+              },
+              "4P4D": {
+                "qps_speedup_x": 1.756,
+                "ttft_p90_speedup_x": 1.636
+              },
+              "3P5D": {
+                "qps_speedup_x": 1.756,
+                "ttft_p90_speedup_x": 1.636
+              },
+              "2P6D": {
+                "qps_speedup_x": 1.756,
+                "ttft_p90_speedup_x": 1.636
+              },
+              "1P7D": {
+                "qps_speedup_x": 1.756,
+                "ttft_p90_speedup_x": 1.636
+              }
+            }
+          },
+          "B=16": {
+            "Prefix-Only": {
+              "Colocated": {
+                "qps_per_gpu": 0.06299,
+                "tasks_per_hr_per_gpu": 14.17,
+                "out_tok_s_per_gpu": 6.05,
+                "p_util_pct": 71.1,
+                "d_util_pct": 28.9,
+                "ttft_p90_s": 13.75,
+                "tpot_ms": 66.22,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.044,
+                "tasks_per_hr_per_gpu": 9.9,
+                "out_tok_s_per_gpu": 4.22,
+                "p_util_pct": 100.0,
+                "d_util_pct": 28.4,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 6.68,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 673.5,
+                "kv_tx_ms_400g": 16.84,
+                "meets_sla": false
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.033,
+                "tasks_per_hr_per_gpu": 7.43,
+                "out_tok_s_per_gpu": 3.17,
+                "p_util_pct": 100.0,
+                "d_util_pct": 17.1,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 6.68,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 673.5,
+                "kv_tx_ms_400g": 16.84,
+                "meets_sla": false
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.022,
+                "tasks_per_hr_per_gpu": 4.95,
+                "out_tok_s_per_gpu": 2.11,
+                "p_util_pct": 100.0,
+                "d_util_pct": 9.5,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 6.68,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 673.5,
+                "kv_tx_ms_400g": 16.84,
+                "meets_sla": false
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.011,
+                "tasks_per_hr_per_gpu": 2.48,
+                "out_tok_s_per_gpu": 1.06,
+                "p_util_pct": 100.0,
+                "d_util_pct": 4.1,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 6.68,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 673.5,
+                "kv_tx_ms_400g": 16.84,
+                "meets_sla": false
+              }
+            },
+            "RedKnot-MLA": {
+              "Colocated": {
+                "qps_per_gpu": 0.09518,
+                "tasks_per_hr_per_gpu": 21.42,
+                "out_tok_s_per_gpu": 9.14,
+                "p_util_pct": 64.3,
+                "d_util_pct": 35.7,
+                "ttft_p90_s": 7.86,
+                "tpot_ms": 54.2,
+                "kv_tx_mb": 0.0,
+                "kv_tx_ms_400g": 0.0
+              },
+              "4P4D": {
+                "qps_per_gpu": 0.07388,
+                "tasks_per_hr_per_gpu": 16.62,
+                "out_tok_s_per_gpu": 7.09,
+                "p_util_pct": 100.0,
+                "d_util_pct": 47.7,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.08,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 116.2,
+                "kv_tx_ms_400g": 2.91,
+                "meets_sla": false
+              },
+              "3P5D": {
+                "qps_per_gpu": 0.05541,
+                "tasks_per_hr_per_gpu": 12.47,
+                "out_tok_s_per_gpu": 5.32,
+                "p_util_pct": 100.0,
+                "d_util_pct": 28.6,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.08,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 116.2,
+                "kv_tx_ms_400g": 2.91,
+                "meets_sla": false
+              },
+              "2P6D": {
+                "qps_per_gpu": 0.03694,
+                "tasks_per_hr_per_gpu": 8.31,
+                "out_tok_s_per_gpu": 3.55,
+                "p_util_pct": 100.0,
+                "d_util_pct": 15.9,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.08,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 116.2,
+                "kv_tx_ms_400g": 2.91,
+                "meets_sla": false
+              },
+              "1P7D": {
+                "qps_per_gpu": 0.01847,
+                "tasks_per_hr_per_gpu": 4.16,
+                "out_tok_s_per_gpu": 1.77,
+                "p_util_pct": 100.0,
+                "d_util_pct": 6.8,
+                "bottleneck": "P-Bound",
+                "ttft_p90_s": 4.08,
+                "tpot_ms": 46.68,
+                "kv_tx_mb": 116.2,
+                "kv_tx_ms_400g": 2.91,
+                "meets_sla": false
+              }
+            },
+            "speedup_rk_vs_prefix": {
+              "Colocated": {
+                "qps_speedup_x": 1.511,
+                "ttft_p90_speedup_x": 1.749
+              },
+              "4P4D": {
+                "qps_speedup_x": 1.679,
+                "ttft_p90_speedup_x": 1.637
+              },
+              "3P5D": {
+                "qps_speedup_x": 1.679,
+                "ttft_p90_speedup_x": 1.637
+              },
+              "2P6D": {
+                "qps_speedup_x": 1.679,
+                "ttft_p90_speedup_x": 1.637
+              },
+              "1P7D": {
+                "qps_speedup_x": 1.679,
+                "ttft_p90_speedup_x": 1.637
+              }
+            }
+          }
+        },
+        "best_max_throughput": {
+          "pd_ratio": "4P4D",
+          "batch_size": 16,
+          "qps_per_gpu": 0.07388,
+          "tasks_per_hr_per_gpu": 16.62,
+          "out_tok_s_per_gpu": 7.09,
+          "p_util_pct": 100.0,
+          "d_util_pct": 47.7,
+          "bottleneck": "P-Bound",
+          "ttft_p90_s": 4.08,
+          "tpot_ms": 46.68,
+          "kv_tx_mb": 116.2,
+          "kv_tx_ms_400g": 2.91,
+          "meets_sla": false,
+          "vs_same_pd_prefix_qps_x": 1.679,
+          "vs_coloc_prefix_qps_x": 1.173,
+          "vs_coloc_prefix_ttft_x": 3.37
+        },
+        "best_under_sla": {
+          "pd_ratio": "4P4D",
+          "batch_size": 8,
+          "qps_per_gpu": 0.07304,
+          "tasks_per_hr_per_gpu": 16.43,
+          "out_tok_s_per_gpu": 7.01,
+          "p_util_pct": 100.0,
+          "d_util_pct": 56.0,
+          "bottleneck": "P-Bound",
+          "ttft_p90_s": 2.47,
+          "tpot_ms": 30.63,
+          "kv_tx_mb": 116.2,
+          "kv_tx_ms_400g": 2.91,
+          "meets_sla": true,
+          "vs_same_pd_prefix_qps_x": 1.756,
+          "vs_coloc_prefix_qps_x": 1.238,
+          "vs_coloc_prefix_ttft_x": 3.356
+        }
+      }
+    },
+    "global_recommendations": {
+      "max_throughput_champion": {
+        "pd_ratio": "3P5D",
+        "batch_size": 16,
+        "mean_qps_per_gpu": 0.04212,
+        "mean_speedup_vs_same_pd_prefix_x": 1.37,
+        "tpot_ms": 46.68,
+        "meets_all_slas": false
+      },
+      "sla_balanced_champion": {
+        "pd_ratio": "3P5D",
+        "batch_size": 8,
+        "mean_qps_per_gpu": 0.03551,
+        "mean_speedup_vs_same_pd_prefix_x": 1.262,
+        "tpot_ms": 30.63,
+        "meets_all_slas": true
+      },
+      "all_combinations_ranked": [
+        {
+          "pd_ratio": "3P5D",
+          "batch_size": 16,
+          "mean_qps_per_gpu": 0.04212,
+          "mean_speedup_vs_same_pd_prefix_x": 1.37,
+          "tpot_ms": 46.68,
+          "meets_all_slas": false
+        },
+        {
+          "pd_ratio": "2P6D",
+          "batch_size": 16,
+          "mean_qps_per_gpu": 0.03557,
+          "mean_speedup_vs_same_pd_prefix_x": 1.458,
+          "tpot_ms": 46.68,
+          "meets_all_slas": false
+        },
+        {
+          "pd_ratio": "3P5D",
+          "batch_size": 8,
+          "mean_qps_per_gpu": 0.03551,
+          "mean_speedup_vs_same_pd_prefix_x": 1.262,
+          "tpot_ms": 30.63,
+          "meets_all_slas": true
+        },
+        {
+          "pd_ratio": "4P4D",
+          "batch_size": 16,
+          "mean_qps_per_gpu": 0.03369,
+          "mean_speedup_vs_same_pd_prefix_x": 1.04,
+          "tpot_ms": 46.68,
+          "meets_all_slas": false
+        },
+        {
+          "pd_ratio": "2P6D",
+          "batch_size": 8,
+          "mean_qps_per_gpu": 0.03326,
+          "mean_speedup_vs_same_pd_prefix_x": 1.507,
+          "tpot_ms": 30.63,
+          "meets_all_slas": true
+        },
+        {
+          "pd_ratio": "4P4D",
+          "batch_size": 8,
+          "mean_qps_per_gpu": 0.02841,
+          "mean_speedup_vs_same_pd_prefix_x": 1.002,
+          "tpot_ms": 30.63,
+          "meets_all_slas": true
+        },
+        {
+          "pd_ratio": "1P7D",
+          "batch_size": 16,
+          "mean_qps_per_gpu": 0.02053,
+          "mean_speedup_vs_same_pd_prefix_x": 1.53,
+          "tpot_ms": 46.68,
+          "meets_all_slas": false
+        },
+        {
+          "pd_ratio": "1P7D",
+          "batch_size": 8,
+          "mean_qps_per_gpu": 0.02018,
+          "mean_speedup_vs_same_pd_prefix_x": 1.586,
+          "tpot_ms": 30.63,
+          "meets_all_slas": true
+        }
+      ]
+    }
+  },
+  "gateway_overhead": {
+    "requests_proxied": 96,
+    "mean_analyze_ms": 7.036,
+    "p90_analyze_ms": 12.553,
+    "max_analyze_ms": 19.871
+  },
+  "final_hbm_zero_leak_check": {
+    "world_size": 8,
+    "phys_hbm_mean_mib": 71177.2,
+    "phys_hbm_max_mib": 71193,
+    "prefix_retained_mib": 0.0,
+    "cluster_deep_cache_mib": 0.0,
+    "per_rank_deep_cache_mib": 0.0
+  }
+}

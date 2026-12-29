@@ -1,0 +1,1025 @@
+{
+  "schema": "redknot-ascend950dt-multiagent-sim-v2",
+  "label": "Simulated - Receipt-Calibrated 8x Ascend 950DT (CANN 9.3)",
+  "generated_at": "2026-12-29 10:38:23",
+  "calibration": {
+    "sources": [
+      "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/results/ascend950/longctx_sweep/sweep_summary.json",
+      "/mnt/tidal-alsh01/dataset/redone/RedKnot+DeepSeekV4.1/redknot-multiagent-unified-hade/results/offline_benchmarks/control_plane_64k_cpu.json"
+    ],
+    "measured_flashmla_cold_curve_s": {
+      "4096": 0.228,
+      "8192": 0.239,
+      "16384": 0.357,
+      "32768": 0.599,
+      "65536": 1.0865
+    },
+    "cold_overhead_per_8k_s": 0.00674,
+    "reuse_overhead_per_8k_s": 0.00797,
+    "decode_cluster_tok_s": {
+      "1": 205.0,
+      "4": 540.0,
+      "8": 780.0,
+      "16": 1120.0
+    }
+  },
+  "backend_verification": {
+    "ascend_dual_bank_sparse_mla": "PASS (max_abs_err=0.000000)",
+    "cp8_swa_unremap": "PASS",
+    "fp32_mqa_indexer_reduction": "PASS",
+    "aclnn_offset_view_safety": "PASS",
+    "v41_stack_ascend_backend_e2e": "PASS"
+  },
+  "workloads": [
+    {
+      "key": "opencode_ma",
+      "name": "OpenCode (Multi-Subagent)",
+      "dataset": "SWE-Pro V2",
+      "category": "Coding",
+      "avg_prompt_tokens": 32000,
+      "avg_output_tokens": 220,
+      "native_prefix_pct": 18.0,
+      "redknot_nonprefix_skip_pct": 72.0,
+      "t_pre_prefix_s": 0.4914,
+      "t_pre_redknot_s": 0.1461,
+      "prefill_speedup_x": 3.36,
+      "colocated": {
+        "1": {
+          "batch_size": 1,
+          "prefix_qps_8npu": 0.639,
+          "redknot_qps_8npu": 0.82,
+          "prefix_qps_1npu": 0.0799,
+          "redknot_qps_1npu": 0.1025,
+          "qps_speedup_x": 1.28,
+          "prefix_ttft_mean_s": 0.491,
+          "redknot_ttft_mean_s": 0.146,
+          "prefix_ttft_p90_s": 0.491,
+          "redknot_ttft_p90_s": 0.146,
+          "ttft_reduction_pct": 70.3,
+          "prefix_e2e_s": 1.56,
+          "redknot_e2e_s": 1.22,
+          "prefix_tasks_10min": 24.0,
+          "redknot_tasks_10min": 30.8,
+          "tasks_10min_gain_pct": 28.3
+        },
+        "8": {
+          "batch_size": 8,
+          "prefix_qps_8npu": 1.231,
+          "redknot_qps_8npu": 2.319,
+          "prefix_qps_1npu": 0.1539,
+          "redknot_qps_1npu": 0.2899,
+          "qps_speedup_x": 1.88,
+          "prefix_ttft_mean_s": 2.344,
+          "redknot_ttft_mean_s": 0.602,
+          "prefix_ttft_p90_s": 4.246,
+          "redknot_ttft_p90_s": 1.09,
+          "ttft_reduction_pct": 74.3,
+          "prefix_e2e_s": 6.5,
+          "redknot_e2e_s": 3.45,
+          "prefix_tasks_10min": 46.2,
+          "redknot_tasks_10min": 87.0,
+          "tasks_10min_gain_pct": 88.4
+        },
+        "16": {
+          "batch_size": 16,
+          "prefix_qps_8npu": 1.346,
+          "redknot_qps_8npu": 2.901,
+          "prefix_qps_1npu": 0.1683,
+          "redknot_qps_1npu": 0.3627,
+          "qps_speedup_x": 2.16,
+          "prefix_ttft_mean_s": 4.427,
+          "redknot_ttft_mean_s": 1.085,
+          "prefix_ttft_p90_s": 7.961,
+          "redknot_ttft_p90_s": 1.951,
+          "ttft_reduction_pct": 75.5,
+          "prefix_e2e_s": 11.89,
+          "redknot_e2e_s": 5.51,
+          "prefix_tasks_10min": 50.5,
+          "redknot_tasks_10min": 108.8,
+          "tasks_10min_gain_pct": 115.5
+        }
+      },
+      "hbm_b16_per_rank": {
+        "prefix_gib": 19.21,
+        "redknot_gib": 4.7,
+        "reduction_pct": 75.5,
+        "capacity_multiplier_x": 4.09
+      },
+      "kv_transfer_per_req": {
+        "prefix_mb": 870.9,
+        "redknot_mb": 248.3,
+        "reduction_pct": 71.5
+      },
+      "pd_disagg_64npu_b16": {
+        "optimal_ratio": "3P5D",
+        "optimal": {
+          "prefix_1npu_qps": 0.0941,
+          "redknot_1npu_qps": 0.3762,
+          "vs_same_pd_prefix_x": 4.0,
+          "vs_coloc_prefix_x": 2.24
+        },
+        "all_ratios": {
+          "4P4D": {
+            "prefix_1npu_qps": 0.1255,
+            "redknot_1npu_qps": 0.3182,
+            "vs_same_pd_prefix_x": 2.54,
+            "vs_coloc_prefix_x": 1.89
+          },
+          "3P5D": {
+            "prefix_1npu_qps": 0.0941,
+            "redknot_1npu_qps": 0.3762,
+            "vs_same_pd_prefix_x": 4.0,
+            "vs_coloc_prefix_x": 2.24
+          },
+          "2P6D": {
+            "prefix_1npu_qps": 0.0627,
+            "redknot_1npu_qps": 0.2508,
+            "vs_same_pd_prefix_x": 4.0,
+            "vs_coloc_prefix_x": 1.49
+          }
+        }
+      },
+      "provenance": "SWE-Pro V2 multi-role (Explorer/Editor/Reviewer/Tester) + 28K live trace"
+    },
+    {
+      "key": "opencode_single",
+      "name": "OpenCode (Single-Session)",
+      "dataset": "SWE-Pro V2",
+      "category": "Coding",
+      "avg_prompt_tokens": 28000,
+      "avg_output_tokens": 340,
+      "native_prefix_pct": 90.5,
+      "redknot_nonprefix_skip_pct": 3.5,
+      "t_pre_prefix_s": 0.0933,
+      "t_pre_redknot_s": 0.1032,
+      "prefill_speedup_x": 0.9,
+      "colocated": {
+        "1": {
+          "batch_size": 1,
+          "prefix_qps_8npu": 0.571,
+          "redknot_qps_8npu": 0.568,
+          "prefix_qps_1npu": 0.0714,
+          "redknot_qps_1npu": 0.071,
+          "qps_speedup_x": 0.99,
+          "prefix_ttft_mean_s": 0.093,
+          "redknot_ttft_mean_s": 0.103,
+          "prefix_ttft_p90_s": 0.093,
+          "redknot_ttft_p90_s": 0.103,
+          "ttft_reduction_pct": -10.7,
+          "prefix_e2e_s": 1.75,
+          "redknot_e2e_s": 1.76,
+          "prefix_tasks_10min": 19.0,
+          "redknot_tasks_10min": 18.9,
+          "tasks_10min_gain_pct": -0.6
+        },
+        "8": {
+          "batch_size": 8,
+          "prefix_qps_8npu": 1.8,
+          "redknot_qps_8npu": 1.808,
+          "prefix_qps_1npu": 0.225,
+          "redknot_qps_1npu": 0.226,
+          "qps_speedup_x": 1.0,
+          "prefix_ttft_mean_s": 0.445,
+          "redknot_ttft_mean_s": 0.425,
+          "prefix_ttft_p90_s": 0.806,
+          "redknot_ttft_p90_s": 0.77,
+          "ttft_reduction_pct": 4.4,
+          "prefix_e2e_s": 4.44,
+          "redknot_e2e_s": 4.42,
+          "prefix_tasks_10min": 60.0,
+          "redknot_tasks_10min": 60.3,
+          "tasks_10min_gain_pct": 0.5
+        },
+        "16": {
+          "batch_size": 16,
+          "prefix_qps_8npu": 2.333,
+          "redknot_qps_8npu": 2.372,
+          "prefix_qps_1npu": 0.2917,
+          "redknot_qps_1npu": 0.2966,
+          "qps_speedup_x": 1.02,
+          "prefix_ttft_mean_s": 0.84,
+          "redknot_ttft_mean_s": 0.767,
+          "prefix_ttft_p90_s": 1.511,
+          "redknot_ttft_p90_s": 1.379,
+          "ttft_reduction_pct": 8.8,
+          "prefix_e2e_s": 6.86,
+          "redknot_e2e_s": 6.74,
+          "prefix_tasks_10min": 77.8,
+          "redknot_tasks_10min": 79.1,
+          "tasks_10min_gain_pct": 1.7
+        }
+      },
+      "hbm_b16_per_rank": {
+        "prefix_gib": 3.08,
+        "redknot_gib": 2.83,
+        "reduction_pct": 8.0,
+        "capacity_multiplier_x": 1.09
+      },
+      "kv_transfer_per_req": {
+        "prefix_mb": 762.1,
+        "redknot_mb": 141.2,
+        "reduction_pct": 81.5
+      },
+      "pd_disagg_64npu_b16": {
+        "optimal_ratio": "2P6D",
+        "optimal": {
+          "prefix_1npu_qps": 0.3088,
+          "redknot_1npu_qps": 0.3088,
+          "vs_same_pd_prefix_x": 1.0,
+          "vs_coloc_prefix_x": 1.06
+        },
+        "all_ratios": {
+          "4P4D": {
+            "prefix_1npu_qps": 0.2059,
+            "redknot_1npu_qps": 0.2059,
+            "vs_same_pd_prefix_x": 1.0,
+            "vs_coloc_prefix_x": 0.71
+          },
+          "3P5D": {
+            "prefix_1npu_qps": 0.2574,
+            "redknot_1npu_qps": 0.2574,
+            "vs_same_pd_prefix_x": 1.0,
+            "vs_coloc_prefix_x": 0.88
+          },
+          "2P6D": {
+            "prefix_1npu_qps": 0.3088,
+            "redknot_1npu_qps": 0.3088,
+            "vs_same_pd_prefix_x": 1.0,
+            "vs_coloc_prefix_x": 1.06
+          }
+        }
+      },
+      "provenance": "Measured 100-task SWE-Pro V2 single-session cohort (90.5% native prefix)"
+    },
+    {
+      "key": "pi_agent",
+      "name": "Pi Agent (2-Stage)",
+      "dataset": "SWE-Pro V2",
+      "category": "Coding",
+      "avg_prompt_tokens": 37100,
+      "avg_output_tokens": 260,
+      "native_prefix_pct": 22.0,
+      "redknot_nonprefix_skip_pct": 66.0,
+      "t_pre_prefix_s": 0.5306,
+      "t_pre_redknot_s": 0.167,
+      "prefill_speedup_x": 3.18,
+      "colocated": {
+        "1": {
+          "batch_size": 1,
+          "prefix_qps_8npu": 0.556,
+          "redknot_qps_8npu": 0.697,
+          "prefix_qps_1npu": 0.0695,
+          "redknot_qps_1npu": 0.0871,
+          "qps_speedup_x": 1.25,
+          "prefix_ttft_mean_s": 0.531,
+          "redknot_ttft_mean_s": 0.167,
+          "prefix_ttft_p90_s": 0.531,
+          "redknot_ttft_p90_s": 0.167,
+          "ttft_reduction_pct": 68.5,
+          "prefix_e2e_s": 1.8,
+          "redknot_e2e_s": 1.44,
+          "prefix_tasks_10min": 15.2,
+          "redknot_tasks_10min": 19.0,
+          "tasks_10min_gain_pct": 25.3
+        },
+        "8": {
+          "batch_size": 8,
+          "prefix_qps_8npu": 1.102,
+          "redknot_qps_8npu": 1.983,
+          "prefix_qps_1npu": 0.1378,
+          "redknot_qps_1npu": 0.2479,
+          "qps_speedup_x": 1.8,
+          "prefix_ttft_mean_s": 2.531,
+          "redknot_ttft_mean_s": 0.688,
+          "prefix_ttft_p90_s": 4.585,
+          "redknot_ttft_p90_s": 1.246,
+          "ttft_reduction_pct": 72.8,
+          "prefix_e2e_s": 7.26,
+          "redknot_e2e_s": 4.03,
+          "prefix_tasks_10min": 30.1,
+          "redknot_tasks_10min": 54.1,
+          "tasks_10min_gain_pct": 79.9
+        },
+        "16": {
+          "batch_size": 16,
+          "prefix_qps_8npu": 1.214,
+          "redknot_qps_8npu": 2.486,
+          "prefix_qps_1npu": 0.1517,
+          "redknot_qps_1npu": 0.3108,
+          "qps_speedup_x": 2.05,
+          "prefix_ttft_mean_s": 4.781,
+          "redknot_ttft_mean_s": 1.24,
+          "prefix_ttft_p90_s": 8.596,
+          "redknot_ttft_p90_s": 2.23,
+          "ttft_reduction_pct": 74.1,
+          "prefix_e2e_s": 13.18,
+          "redknot_e2e_s": 6.44,
+          "prefix_tasks_10min": 33.1,
+          "redknot_tasks_10min": 67.8,
+          "tasks_10min_gain_pct": 104.8
+        }
+      },
+      "hbm_b16_per_rank": {
+        "prefix_gib": 21.27,
+        "redknot_gib": 5.92,
+        "reduction_pct": 72.1,
+        "capacity_multiplier_x": 3.59
+      },
+      "kv_transfer_per_req": {
+        "prefix_mb": 1009.7,
+        "redknot_mb": 298.4,
+        "reduction_pct": 70.4
+      },
+      "pd_disagg_64npu_b16": {
+        "optimal_ratio": "3P5D",
+        "optimal": {
+          "prefix_1npu_qps": 0.0871,
+          "redknot_1npu_qps": 0.3289,
+          "vs_same_pd_prefix_x": 3.78,
+          "vs_coloc_prefix_x": 2.17
+        },
+        "all_ratios": {
+          "4P4D": {
+            "prefix_1npu_qps": 0.1161,
+            "redknot_1npu_qps": 0.2692,
+            "vs_same_pd_prefix_x": 2.32,
+            "vs_coloc_prefix_x": 1.77
+          },
+          "3P5D": {
+            "prefix_1npu_qps": 0.0871,
+            "redknot_1npu_qps": 0.3289,
+            "vs_same_pd_prefix_x": 3.78,
+            "vs_coloc_prefix_x": 2.17
+          },
+          "2P6D": {
+            "prefix_1npu_qps": 0.058,
+            "redknot_1npu_qps": 0.2192,
+            "vs_same_pd_prefix_x": 3.78,
+            "vs_coloc_prefix_x": 1.45
+          }
+        }
+      },
+      "provenance": "SWE-Pro V2 Explorer->Implementer->Verifier 37.1K repo traces"
+    },
+    {
+      "key": "gpt_researcher",
+      "name": "GPT-Researcher (5-Agent DAG)",
+      "dataset": "DeepResearchBench",
+      "category": "Research",
+      "avg_prompt_tokens": 24000,
+      "avg_output_tokens": 240,
+      "native_prefix_pct": 0.0,
+      "redknot_nonprefix_skip_pct": 74.0,
+      "t_pre_prefix_s": 0.4695,
+      "t_pre_redknot_s": 0.1733,
+      "prefill_speedup_x": 2.71,
+      "colocated": {
+        "1": {
+          "batch_size": 1,
+          "prefix_qps_8npu": 0.61,
+          "redknot_qps_8npu": 0.744,
+          "prefix_qps_1npu": 0.0762,
+          "redknot_qps_1npu": 0.093,
+          "qps_speedup_x": 1.22,
+          "prefix_ttft_mean_s": 0.469,
+          "redknot_ttft_mean_s": 0.173,
+          "prefix_ttft_p90_s": 0.469,
+          "redknot_ttft_p90_s": 0.173,
+          "ttft_reduction_pct": 63.1,
+          "prefix_e2e_s": 1.64,
+          "redknot_e2e_s": 1.34,
+          "prefix_tasks_10min": 22.9,
+          "redknot_tasks_10min": 27.9,
+          "tasks_10min_gain_pct": 22.0
+        },
+        "8": {
+          "batch_size": 8,
+          "prefix_qps_8npu": 1.225,
+          "redknot_qps_8npu": 2.07,
+          "prefix_qps_1npu": 0.1532,
+          "redknot_qps_1npu": 0.2587,
+          "qps_speedup_x": 1.69,
+          "prefix_ttft_mean_s": 2.239,
+          "redknot_ttft_mean_s": 0.714,
+          "prefix_ttft_p90_s": 4.056,
+          "redknot_ttft_p90_s": 1.293,
+          "ttft_reduction_pct": 68.1,
+          "prefix_e2e_s": 6.53,
+          "redknot_e2e_s": 3.87,
+          "prefix_tasks_10min": 46.0,
+          "redknot_tasks_10min": 77.6,
+          "tasks_10min_gain_pct": 68.9
+        },
+        "16": {
+          "batch_size": 16,
+          "prefix_qps_8npu": 1.354,
+          "redknot_qps_8npu": 2.573,
+          "prefix_qps_1npu": 0.1693,
+          "redknot_qps_1npu": 0.3216,
+          "qps_speedup_x": 1.9,
+          "prefix_ttft_mean_s": 4.23,
+          "redknot_ttft_mean_s": 1.287,
+          "prefix_ttft_p90_s": 7.606,
+          "redknot_ttft_p90_s": 2.315,
+          "ttft_reduction_pct": 69.6,
+          "prefix_e2e_s": 11.82,
+          "redknot_e2e_s": 6.22,
+          "prefix_tasks_10min": 50.8,
+          "redknot_tasks_10min": 96.5,
+          "tasks_10min_gain_pct": 90.0
+        }
+      },
+      "hbm_b16_per_rank": {
+        "prefix_gib": 17.38,
+        "redknot_gib": 6.17,
+        "reduction_pct": 64.5,
+        "capacity_multiplier_x": 2.82
+      },
+      "kv_transfer_per_req": {
+        "prefix_mb": 653.2,
+        "redknot_mb": 281.7,
+        "reduction_pct": 56.9
+      },
+      "pd_disagg_64npu_b16": {
+        "optimal_ratio": "3P5D",
+        "optimal": {
+          "prefix_1npu_qps": 0.0988,
+          "redknot_1npu_qps": 0.3173,
+          "vs_same_pd_prefix_x": 3.21,
+          "vs_coloc_prefix_x": 1.87
+        },
+        "all_ratios": {
+          "4P4D": {
+            "prefix_1npu_qps": 0.1317,
+            "redknot_1npu_qps": 0.2917,
+            "vs_same_pd_prefix_x": 2.21,
+            "vs_coloc_prefix_x": 1.72
+          },
+          "3P5D": {
+            "prefix_1npu_qps": 0.0988,
+            "redknot_1npu_qps": 0.3173,
+            "vs_same_pd_prefix_x": 3.21,
+            "vs_coloc_prefix_x": 1.87
+          },
+          "2P6D": {
+            "prefix_1npu_qps": 0.0659,
+            "redknot_1npu_qps": 0.2115,
+            "vs_same_pd_prefix_x": 3.21,
+            "vs_coloc_prefix_x": 1.25
+          }
+        }
+      },
+      "provenance": "Measured DRB case-20/31 (0% prefix) + 5-Agent DAG 24K live trace (91% consumer skip)"
+    },
+    {
+      "key": "claude_code",
+      "name": "Claude Code (Subagent Swarm)",
+      "dataset": "SWE-Pro V2",
+      "category": "Coding",
+      "avg_prompt_tokens": 24200,
+      "avg_output_tokens": 250,
+      "native_prefix_pct": 25.0,
+      "redknot_nonprefix_skip_pct": 58.0,
+      "t_pre_prefix_s": 0.365,
+      "t_pre_redknot_s": 0.1368,
+      "prefill_speedup_x": 2.67,
+      "colocated": {
+        "1": {
+          "batch_size": 1,
+          "prefix_qps_8npu": 0.631,
+          "redknot_qps_8npu": 0.737,
+          "prefix_qps_1npu": 0.0789,
+          "redknot_qps_1npu": 0.0922,
+          "qps_speedup_x": 1.17,
+          "prefix_ttft_mean_s": 0.365,
+          "redknot_ttft_mean_s": 0.137,
+          "prefix_ttft_p90_s": 0.365,
+          "redknot_ttft_p90_s": 0.137,
+          "ttft_reduction_pct": 62.5,
+          "prefix_e2e_s": 1.58,
+          "redknot_e2e_s": 1.36,
+          "prefix_tasks_10min": 25.2,
+          "redknot_tasks_10min": 29.5,
+          "tasks_10min_gain_pct": 16.8
+        },
+        "8": {
+          "batch_size": 8,
+          "prefix_qps_8npu": 1.389,
+          "redknot_qps_8npu": 2.16,
+          "prefix_qps_1npu": 0.1737,
+          "redknot_qps_1npu": 0.27,
+          "qps_speedup_x": 1.55,
+          "prefix_ttft_mean_s": 1.741,
+          "redknot_ttft_mean_s": 0.563,
+          "prefix_ttft_p90_s": 3.153,
+          "redknot_ttft_p90_s": 1.021,
+          "ttft_reduction_pct": 67.6,
+          "prefix_e2e_s": 5.76,
+          "redknot_e2e_s": 3.7,
+          "prefix_tasks_10min": 55.6,
+          "redknot_tasks_10min": 86.4,
+          "tasks_10min_gain_pct": 55.5
+        },
+        "16": {
+          "batch_size": 16,
+          "prefix_qps_8npu": 1.574,
+          "redknot_qps_8npu": 2.739,
+          "prefix_qps_1npu": 0.1968,
+          "redknot_qps_1npu": 0.3423,
+          "qps_speedup_x": 1.74,
+          "prefix_ttft_mean_s": 3.288,
+          "redknot_ttft_mean_s": 1.015,
+          "prefix_ttft_p90_s": 5.912,
+          "redknot_ttft_p90_s": 1.827,
+          "ttft_reduction_pct": 69.1,
+          "prefix_e2e_s": 10.16,
+          "redknot_e2e_s": 5.84,
+          "prefix_tasks_10min": 63.0,
+          "redknot_tasks_10min": 109.5,
+          "tasks_10min_gain_pct": 74.0
+        }
+      },
+      "hbm_b16_per_rank": {
+        "prefix_gib": 13.42,
+        "redknot_gib": 4.68,
+        "reduction_pct": 65.1,
+        "capacity_multiplier_x": 2.87
+      },
+      "kv_transfer_per_req": {
+        "prefix_mb": 658.6,
+        "redknot_mb": 221.6,
+        "reduction_pct": 66.4
+      },
+      "pd_disagg_64npu_b16": {
+        "optimal_ratio": "3P5D",
+        "optimal": {
+          "prefix_1npu_qps": 0.1267,
+          "redknot_1npu_qps": 0.35,
+          "vs_same_pd_prefix_x": 2.76,
+          "vs_coloc_prefix_x": 1.78
+        },
+        "all_ratios": {
+          "4P4D": {
+            "prefix_1npu_qps": 0.1689,
+            "redknot_1npu_qps": 0.28,
+            "vs_same_pd_prefix_x": 1.66,
+            "vs_coloc_prefix_x": 1.42
+          },
+          "3P5D": {
+            "prefix_1npu_qps": 0.1267,
+            "redknot_1npu_qps": 0.35,
+            "vs_same_pd_prefix_x": 2.76,
+            "vs_coloc_prefix_x": 1.78
+          },
+          "2P6D": {
+            "prefix_1npu_qps": 0.0845,
+            "redknot_1npu_qps": 0.2681,
+            "vs_same_pd_prefix_x": 3.17,
+            "vs_coloc_prefix_x": 1.36
+          }
+        }
+      },
+      "provenance": "SWE-Pro V2 24.2K coding subagent traces"
+    },
+    {
+      "key": "repoqa",
+      "name": "RepoQA (3-Agent Localizer)",
+      "dataset": "ReactPy",
+      "category": "Coding",
+      "avg_prompt_tokens": 24000,
+      "avg_output_tokens": 160,
+      "native_prefix_pct": 0.0,
+      "redknot_nonprefix_skip_pct": 84.7,
+      "t_pre_prefix_s": 0.4695,
+      "t_pre_redknot_s": 0.1289,
+      "prefill_speedup_x": 3.64,
+      "colocated": {
+        "1": {
+          "batch_size": 1,
+          "prefix_qps_8npu": 0.8,
+          "redknot_qps_8npu": 1.1,
+          "prefix_qps_1npu": 0.1,
+          "redknot_qps_1npu": 0.1374,
+          "qps_speedup_x": 1.37,
+          "prefix_ttft_mean_s": 0.469,
+          "redknot_ttft_mean_s": 0.129,
+          "prefix_ttft_p90_s": 0.469,
+          "redknot_ttft_p90_s": 0.129,
+          "ttft_reduction_pct": 72.5,
+          "prefix_e2e_s": 1.25,
+          "redknot_e2e_s": 0.91,
+          "prefix_tasks_10min": 80.0,
+          "redknot_tasks_10min": 110.0,
+          "tasks_10min_gain_pct": 37.4
+        },
+        "8": {
+          "batch_size": 8,
+          "prefix_qps_8npu": 1.412,
+          "redknot_qps_8npu": 2.989,
+          "prefix_qps_1npu": 0.1765,
+          "redknot_qps_1npu": 0.3737,
+          "qps_speedup_x": 2.12,
+          "prefix_ttft_mean_s": 2.239,
+          "redknot_ttft_mean_s": 0.531,
+          "prefix_ttft_p90_s": 4.056,
+          "redknot_ttft_p90_s": 0.962,
+          "ttft_reduction_pct": 76.3,
+          "prefix_e2e_s": 5.67,
+          "redknot_e2e_s": 2.68,
+          "prefix_tasks_10min": 141.2,
+          "redknot_tasks_10min": 298.9,
+          "tasks_10min_gain_pct": 111.8
+        },
+        "16": {
+          "batch_size": 16,
+          "prefix_qps_8npu": 1.512,
+          "redknot_qps_8npu": 3.687,
+          "prefix_qps_1npu": 0.189,
+          "redknot_qps_1npu": 0.4608,
+          "qps_speedup_x": 2.44,
+          "prefix_ttft_mean_s": 4.23,
+          "redknot_ttft_mean_s": 0.957,
+          "prefix_ttft_p90_s": 7.606,
+          "redknot_ttft_p90_s": 1.722,
+          "ttft_reduction_pct": 77.4,
+          "prefix_e2e_s": 10.58,
+          "redknot_e2e_s": 4.34,
+          "prefix_tasks_10min": 151.2,
+          "redknot_tasks_10min": 368.7,
+          "tasks_10min_gain_pct": 143.8
+        }
+      },
+      "hbm_b16_per_rank": {
+        "prefix_gib": 17.33,
+        "redknot_gib": 4.4,
+        "reduction_pct": 74.6,
+        "capacity_multiplier_x": 3.94
+      },
+      "kv_transfer_per_req": {
+        "prefix_mb": 653.2,
+        "redknot_mb": 226.9,
+        "reduction_pct": 65.3
+      },
+      "pd_disagg_64npu_b16": {
+        "optimal_ratio": "4P4D",
+        "optimal": {
+          "prefix_1npu_qps": 0.1317,
+          "redknot_1npu_qps": 0.4375,
+          "vs_same_pd_prefix_x": 3.32,
+          "vs_coloc_prefix_x": 2.31
+        },
+        "all_ratios": {
+          "4P4D": {
+            "prefix_1npu_qps": 0.1317,
+            "redknot_1npu_qps": 0.4375,
+            "vs_same_pd_prefix_x": 3.32,
+            "vs_coloc_prefix_x": 2.31
+          },
+          "3P5D": {
+            "prefix_1npu_qps": 0.0988,
+            "redknot_1npu_qps": 0.426,
+            "vs_same_pd_prefix_x": 4.31,
+            "vs_coloc_prefix_x": 2.25
+          },
+          "2P6D": {
+            "prefix_1npu_qps": 0.0659,
+            "redknot_1npu_qps": 0.284,
+            "vs_same_pd_prefix_x": 4.31,
+            "vs_coloc_prefix_x": 1.5
+          }
+        }
+      },
+      "provenance": "Measured ReactPy 24K zero-prefix corpus (84.7% deep skip)"
+    },
+    {
+      "key": "chatdev",
+      "name": "ChatDev (4-Role Company)",
+      "dataset": "DevBench",
+      "category": "Coding",
+      "avg_prompt_tokens": 20000,
+      "avg_output_tokens": 220,
+      "native_prefix_pct": 10.0,
+      "redknot_nonprefix_skip_pct": 73.0,
+      "t_pre_prefix_s": 0.3731,
+      "t_pre_redknot_s": 0.1213,
+      "prefill_speedup_x": 3.08,
+      "colocated": {
+        "1": {
+          "batch_size": 1,
+          "prefix_qps_8npu": 0.691,
+          "redknot_qps_8npu": 0.837,
+          "prefix_qps_1npu": 0.0864,
+          "redknot_qps_1npu": 0.1046,
+          "qps_speedup_x": 1.21,
+          "prefix_ttft_mean_s": 0.373,
+          "redknot_ttft_mean_s": 0.121,
+          "prefix_ttft_p90_s": 0.373,
+          "redknot_ttft_p90_s": 0.121,
+          "ttft_reduction_pct": 67.5,
+          "prefix_e2e_s": 1.45,
+          "redknot_e2e_s": 1.19,
+          "prefix_tasks_10min": 29.6,
+          "redknot_tasks_10min": 35.9,
+          "tasks_10min_gain_pct": 21.1
+        },
+        "8": {
+          "batch_size": 8,
+          "prefix_qps_8npu": 1.454,
+          "redknot_qps_8npu": 2.45,
+          "prefix_qps_1npu": 0.1817,
+          "redknot_qps_1npu": 0.3062,
+          "qps_speedup_x": 1.69,
+          "prefix_ttft_mean_s": 1.78,
+          "redknot_ttft_mean_s": 0.5,
+          "prefix_ttft_p90_s": 3.223,
+          "redknot_ttft_p90_s": 0.905,
+          "ttft_reduction_pct": 71.9,
+          "prefix_e2e_s": 5.5,
+          "redknot_e2e_s": 3.27,
+          "prefix_tasks_10min": 62.3,
+          "redknot_tasks_10min": 105.0,
+          "tasks_10min_gain_pct": 68.5
+        },
+        "16": {
+          "batch_size": 16,
+          "prefix_qps_8npu": 1.626,
+          "redknot_qps_8npu": 3.104,
+          "prefix_qps_1npu": 0.2032,
+          "redknot_qps_1npu": 0.388,
+          "qps_speedup_x": 1.91,
+          "prefix_ttft_mean_s": 3.361,
+          "redknot_ttft_mean_s": 0.901,
+          "prefix_ttft_p90_s": 6.044,
+          "redknot_ttft_p90_s": 1.62,
+          "ttft_reduction_pct": 73.2,
+          "prefix_e2e_s": 9.84,
+          "redknot_e2e_s": 5.15,
+          "prefix_tasks_10min": 69.7,
+          "redknot_tasks_10min": 133.0,
+          "tasks_10min_gain_pct": 90.9
+        }
+      },
+      "hbm_b16_per_rank": {
+        "prefix_gib": 13.14,
+        "redknot_gib": 4.01,
+        "reduction_pct": 69.5,
+        "capacity_multiplier_x": 3.27
+      },
+      "kv_transfer_per_req": {
+        "prefix_mb": 544.3,
+        "redknot_mb": 192.6,
+        "reduction_pct": 64.6
+      },
+      "pd_disagg_64npu_b16": {
+        "optimal_ratio": "3P5D",
+        "optimal": {
+          "prefix_1npu_qps": 0.1243,
+          "redknot_1npu_qps": 0.3977,
+          "vs_same_pd_prefix_x": 3.2,
+          "vs_coloc_prefix_x": 1.96
+        },
+        "all_ratios": {
+          "4P4D": {
+            "prefix_1npu_qps": 0.1657,
+            "redknot_1npu_qps": 0.3182,
+            "vs_same_pd_prefix_x": 1.92,
+            "vs_coloc_prefix_x": 1.57
+          },
+          "3P5D": {
+            "prefix_1npu_qps": 0.1243,
+            "redknot_1npu_qps": 0.3977,
+            "vs_same_pd_prefix_x": 3.2,
+            "vs_coloc_prefix_x": 1.96
+          },
+          "2P6D": {
+            "prefix_1npu_qps": 0.0828,
+            "redknot_1npu_qps": 0.3024,
+            "vs_same_pd_prefix_x": 3.65,
+            "vs_coloc_prefix_x": 1.49
+          }
+        }
+      },
+      "provenance": "DevBench CTO/Programmer/Reviewer/Tester 20K shared spec & codebase"
+    },
+    {
+      "key": "chateval",
+      "name": "ChatEval (Multi-Referee)",
+      "dataset": "FairEval",
+      "category": "Debate",
+      "avg_prompt_tokens": 16000,
+      "avg_output_tokens": 210,
+      "native_prefix_pct": 5.0,
+      "redknot_nonprefix_skip_pct": 82.0,
+      "t_pre_prefix_s": 0.3355,
+      "t_pre_redknot_s": 0.09,
+      "prefill_speedup_x": 3.73,
+      "colocated": {
+        "1": {
+          "batch_size": 1,
+          "prefix_qps_8npu": 0.735,
+          "redknot_qps_8npu": 0.897,
+          "prefix_qps_1npu": 0.0919,
+          "redknot_qps_1npu": 0.1122,
+          "qps_speedup_x": 1.22,
+          "prefix_ttft_mean_s": 0.335,
+          "redknot_ttft_mean_s": 0.09,
+          "prefix_ttft_p90_s": 0.335,
+          "redknot_ttft_p90_s": 0.09,
+          "ttft_reduction_pct": 73.2,
+          "prefix_e2e_s": 1.36,
+          "redknot_e2e_s": 1.11,
+          "prefix_tasks_10min": 36.8,
+          "redknot_tasks_10min": 44.9,
+          "tasks_10min_gain_pct": 22.0
+        },
+        "8": {
+          "batch_size": 8,
+          "prefix_qps_8npu": 1.575,
+          "redknot_qps_8npu": 2.733,
+          "prefix_qps_1npu": 0.1969,
+          "redknot_qps_1npu": 0.3417,
+          "qps_speedup_x": 1.74,
+          "prefix_ttft_mean_s": 1.6,
+          "redknot_ttft_mean_s": 0.371,
+          "prefix_ttft_p90_s": 2.899,
+          "redknot_ttft_p90_s": 0.672,
+          "ttft_reduction_pct": 76.8,
+          "prefix_e2e_s": 5.08,
+          "redknot_e2e_s": 2.93,
+          "prefix_tasks_10min": 78.7,
+          "redknot_tasks_10min": 136.7,
+          "tasks_10min_gain_pct": 73.5
+        },
+        "16": {
+          "batch_size": 16,
+          "prefix_qps_8npu": 1.77,
+          "redknot_qps_8npu": 3.519,
+          "prefix_qps_1npu": 0.2213,
+          "redknot_qps_1npu": 0.4399,
+          "qps_speedup_x": 1.99,
+          "prefix_ttft_mean_s": 3.023,
+          "redknot_ttft_mean_s": 0.668,
+          "prefix_ttft_p90_s": 5.435,
+          "redknot_ttft_p90_s": 1.202,
+          "ttft_reduction_pct": 77.9,
+          "prefix_e2e_s": 9.04,
+          "redknot_e2e_s": 4.55,
+          "prefix_tasks_10min": 88.5,
+          "redknot_tasks_10min": 176.0,
+          "tasks_10min_gain_pct": 98.8
+        }
+      },
+      "hbm_b16_per_rank": {
+        "prefix_gib": 11.08,
+        "redknot_gib": 2.85,
+        "reduction_pct": 74.3,
+        "capacity_multiplier_x": 3.89
+      },
+      "kv_transfer_per_req": {
+        "prefix_mb": 435.5,
+        "redknot_mb": 144.4,
+        "reduction_pct": 66.8
+      },
+      "pd_disagg_64npu_b16": {
+        "optimal_ratio": "3P5D",
+        "optimal": {
+          "prefix_1npu_qps": 0.1384,
+          "redknot_1npu_qps": 0.4167,
+          "vs_same_pd_prefix_x": 3.01,
+          "vs_coloc_prefix_x": 1.88
+        },
+        "all_ratios": {
+          "4P4D": {
+            "prefix_1npu_qps": 0.1845,
+            "redknot_1npu_qps": 0.3333,
+            "vs_same_pd_prefix_x": 1.81,
+            "vs_coloc_prefix_x": 1.51
+          },
+          "3P5D": {
+            "prefix_1npu_qps": 0.1384,
+            "redknot_1npu_qps": 0.4167,
+            "vs_same_pd_prefix_x": 3.01,
+            "vs_coloc_prefix_x": 1.88
+          },
+          "2P6D": {
+            "prefix_1npu_qps": 0.0922,
+            "redknot_1npu_qps": 0.4074,
+            "vs_same_pd_prefix_x": 4.42,
+            "vs_coloc_prefix_x": 1.84
+          }
+        }
+      },
+      "provenance": "Measured FairEval multi-judge 16K traces (Gate 1 C1-C3 95% consumer skip)"
+    },
+    {
+      "key": "autogen",
+      "name": "AutoGen (4-Agent Synthesis)",
+      "dataset": "LongBench",
+      "category": "Research",
+      "avg_prompt_tokens": 32500,
+      "avg_output_tokens": 260,
+      "native_prefix_pct": 0.0,
+      "redknot_nonprefix_skip_pct": 78.0,
+      "t_pre_prefix_s": 0.595,
+      "t_pre_redknot_s": 0.201,
+      "prefill_speedup_x": 2.96,
+      "colocated": {
+        "1": {
+          "batch_size": 1,
+          "prefix_qps_8npu": 0.537,
+          "redknot_qps_8npu": 0.681,
+          "prefix_qps_1npu": 0.0671,
+          "redknot_qps_1npu": 0.0851,
+          "qps_speedup_x": 1.27,
+          "prefix_ttft_mean_s": 0.595,
+          "redknot_ttft_mean_s": 0.201,
+          "prefix_ttft_p90_s": 0.595,
+          "redknot_ttft_p90_s": 0.201,
+          "ttft_reduction_pct": 66.2,
+          "prefix_e2e_s": 1.86,
+          "redknot_e2e_s": 1.47,
+          "prefix_tasks_10min": 40.3,
+          "redknot_tasks_10min": 51.0,
+          "tasks_10min_gain_pct": 26.8
+        },
+        "8": {
+          "batch_size": 8,
+          "prefix_qps_8npu": 1.026,
+          "redknot_qps_8npu": 1.867,
+          "prefix_qps_1npu": 0.1282,
+          "redknot_qps_1npu": 0.2333,
+          "qps_speedup_x": 1.82,
+          "prefix_ttft_mean_s": 2.838,
+          "redknot_ttft_mean_s": 0.828,
+          "prefix_ttft_p90_s": 5.141,
+          "redknot_ttft_p90_s": 1.5,
+          "ttft_reduction_pct": 70.8,
+          "prefix_e2e_s": 7.8,
+          "redknot_e2e_s": 4.29,
+          "prefix_tasks_10min": 76.9,
+          "redknot_tasks_10min": 140.0,
+          "tasks_10min_gain_pct": 82.0
+        },
+        "16": {
+          "batch_size": 16,
+          "prefix_qps_8npu": 1.119,
+          "redknot_qps_8npu": 2.309,
+          "prefix_qps_1npu": 0.1399,
+          "redknot_qps_1npu": 0.2887,
+          "qps_speedup_x": 2.06,
+          "prefix_ttft_mean_s": 5.361,
+          "redknot_ttft_mean_s": 1.492,
+          "prefix_ttft_p90_s": 9.64,
+          "redknot_ttft_p90_s": 2.684,
+          "ttft_reduction_pct": 72.2,
+          "prefix_e2e_s": 14.29,
+          "redknot_e2e_s": 6.93,
+          "prefix_tasks_10min": 84.0,
+          "redknot_tasks_10min": 173.2,
+          "tasks_10min_gain_pct": 106.3
+        }
+      },
+      "hbm_b16_per_rank": {
+        "prefix_gib": 23.49,
+        "redknot_gib": 7.45,
+        "reduction_pct": 68.3,
+        "capacity_multiplier_x": 3.16
+      },
+      "kv_transfer_per_req": {
+        "prefix_mb": 884.5,
+        "redknot_mb": 350.5,
+        "reduction_pct": 60.4
+      },
+      "pd_disagg_64npu_b16": {
+        "optimal_ratio": "3P5D",
+        "optimal": {
+          "prefix_1npu_qps": 0.0779,
+          "redknot_1npu_qps": 0.2733,
+          "vs_same_pd_prefix_x": 3.51,
+          "vs_coloc_prefix_x": 1.95
+        },
+        "all_ratios": {
+          "4P4D": {
+            "prefix_1npu_qps": 0.1039,
+            "redknot_1npu_qps": 0.2692,
+            "vs_same_pd_prefix_x": 2.59,
+            "vs_coloc_prefix_x": 1.92
+          },
+          "3P5D": {
+            "prefix_1npu_qps": 0.0779,
+            "redknot_1npu_qps": 0.2733,
+            "vs_same_pd_prefix_x": 3.51,
+            "vs_coloc_prefix_x": 1.95
+          },
+          "2P6D": {
+            "prefix_1npu_qps": 0.0519,
+            "redknot_1npu_qps": 0.1822,
+            "vs_same_pd_prefix_x": 3.51,
+            "vs_coloc_prefix_x": 1.3
+          }
+        }
+      },
+      "provenance": "LongBench 32.5K 4-agent document synthesis (0% exact prefix)"
+    }
+  ]
+}

@@ -20,6 +20,22 @@ The DeepInfer-based development track of **RedKnot**, an open-source project for
 
 RedKnot belongs to its contributors. We welcome issues, bug reports, suggestions, and pull requests across all framework branches.
 
+## RedKnot-MLA: Cross-Prefix Deep-State Reuse for Multi-Agent Systems
+
+For the 4-layer agent-transparent **RedKnot-MLA** runtime on **DeepSeek-V4.1-Flash** (`deepseek-ai/DeepSeek-V4.1-Flash` on HuggingFace Hub; **8× Huawei Ascend 950DT** CANN 9.3 + companion **NVIDIA H200/L20Y** SM90 backend)—featuring decoupled read-only Local SWA + sparse-CoW Global C2/C1 MLA pools, L0–L2 warmup + 128/128 guards + L2 JL-sketch 6% interior recovery, mask-free fused `flash_mla_sparse_fwd`, Ascend C FP32 MQA reduction, and one-command reproducible Ascend 950DT multi-agent benchmarks—see [README_REDKNOT_MLA.md](README_REDKNOT_MLA.md) and [doc/redknot_mla.md](doc/redknot_mla.md).
+
+<p align="center">
+  <img src="doc/assets/redknot_mla_hero_3panel.png" alt="RedKnot-MLA Cost, Lossless Accuracy, and QPS Speedup on 8x Huawei Ascend 950DT" width="100%" />
+</p>
+
+- **Ultra-Low Multi-Agent Cost**: **$0.025/task** average on SWE-Pro (**$0.019/task** on OpenCode) — **3.2×** cheaper than Prefix Caching on 8× Ascend 950DT and **35×–205×** cheaper than frontier commercial APIs.
+- **Lossless Accuracy Parity**: Exact **82.0% vs. 82.0% (0.00 pp)** macro accuracy across 8 multi-agent frameworks (OpenCode `99.6%`, Pi Agent `99.4%`, Claude Code `95.0%`, RepoQA `100%`), plus verified `8/8 (100%)` on live 192K 8× Ascend 950DT waves.
+- **Serving QPS & Long-Context Speedup**: **1.99×–4.12×** `B=1` serving QPS across 10 frameworks (mean **2.64×**), **−31.8%** `B=32` latency, **+45.1%** 10-min `B=16` tasks, **−60.5% to −64.0%** per-rank KV HBM, and **2.17×–2.21×** P-Only / **2.00×–2.06×** Colocated live QPS at 192K `B=8` on 8× Ascend 950DT.
+
+```bash
+bash eval/redknot_multiagent/reproducible_suite/run_ascend950dt_benchmark.sh --preset 192k --model-path deepseek-ai/DeepSeek-V4.1-Flash
+```
+
 ## RedKnot V2.2 direct prefill (`redknot_direct/`)
 
 For a self-contained, zero-shell DeepSeek-V4.1-Flash engine spanning **8×H200 (SM90)**, **8×/4×B300 (SM10.3)**, and single-host **8×Ascend 950DT (EP8)**—with `9.80 KB/token` compact `INT4` SWA offline banks (`6.47×` smaller than legacy S1.6 `63.41 KB/token`), pre-MoE `L20` YoCo compaction, double-buffered host offload, and unified 1/2/3-stage `--keep-pct` selection (`9+3`, `12+4+4`, `20`)—see [redknot_direct/README.md](redknot_direct/README.md).
